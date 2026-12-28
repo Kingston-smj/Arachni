@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Arachni — a zero-cost, curated radar for fully funded master's and PhD opportunities.",
+  "description": "Arachni — a zero-cost, curated radar for fully funded master's opportunities open to Nigeria-eligible applicants.",
   "license": "MIT",
   "engines": {
     "node": ">=22"
