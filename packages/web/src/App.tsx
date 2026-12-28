@@ -118,7 +118,7 @@ export default function App() {
         persistSavedSearches(next);
         return next;
       });
-      notify(`Saved “${search.name}”. Export it any time from Saved searches.`);
+      notify(`Saved ${search.name}. Export it any time from Saved searches.`);
     },
     [filters, results.length, notify],
   );
@@ -128,7 +128,7 @@ export default function App() {
       setFilters({ ...sanitizeFilters(search.filters) });
       setShowSaved(false);
       scrollToResults();
-      notify(`Loaded “${search.name}”.`);
+      notify(`Loaded ${search.name}.`);
     },
     [notify, scrollToResults],
   );
