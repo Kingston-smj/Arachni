@@ -1,0 +1,23 @@
+{
+  "name": "@arachni/schema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared data model for Arachni programme records and auto-check reports.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "yaml": "^2.8.1"
+  }
+}

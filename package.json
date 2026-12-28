@@ -1,0 +1,24 @@
+{
+  "name": "arachni",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Arachni — a zero-cost, curated radar for fully funded master's and PhD opportunities.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "refresh": "npm run refresh -w @arachni/scrapers",
+    "refresh:offline": "npm run refresh:offline -w @arachni/scrapers",
+    "dev": "npm run dev -w @arachni/web",
+    "build": "npm run build -w @arachni/web",
+    "preview": "npm run preview -w @arachni/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run typecheck && npm run test"
+  }
+}

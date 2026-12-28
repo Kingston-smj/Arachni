@@ -1,0 +1,223 @@
+# Arachni — source registry
+#
+# One entry per primary-source page we want to keep an eye on.
+#   adapter: <id>     → a parser in packages/scrapers/src/adapters/ (date signals)
+#   adapter: link-only → no parser; the runner only confirms the link is reachable
+#                        and the UI tells the user to verify the page manually
+#
+# We never bypass bot protection, paywalls, logins or robots.txt. If a site
+# refuses automated access, Arachni records that fact and shows an
+# "open manually" link instead.
+
+userAgent: "ArachniBot/0.1 (+https://github.com/Kingston-smj/Arachni; scholarship data freshness checker)"
+requestTimeoutMs: 20000
+minDelayMsBetweenRequests: 600
+
+sources:
+  # ── Sources with working parsers (weekly signal extraction) ───────────────
+  - id: pnst-unoosa
+    programmeId: pnst-kyutech
+    url: "https://www.unoosa.org/oosa/en/ourwork/access2space4all/PNST/PNST_Rounds.html"
+    adapter: unoosa-pnst
+    note: "Parses the open-for-application banner and the 'accepted until' sentence."
+
+  - id: kaist-timeline
+    programmeId: kaist-scholarship
+    url: "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+    adapter: kaist-timeline
+    note: "Parses the next 'Fall YYYY Entry: <opens> - <closes>' range."
+
+  - id: qecs-acu
+    programmeId: qecs
+    url: "https://www.acu.ac.uk/funding-opportunities/for-students/scholarships/queen-elizabeth-commonwealth-scholarships/"
+    adapter: acu-qecs
+    note: "Parses the 'Applications open/close' paragraph for the current cycle."
+
+  - id: kth-scholarship-page
+    programmeId: kth-scholarship
+    url: "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827"
+    adapter: kth-scholarship
+    note: "Parses the opens/closes/results list and the nomination statistic."
+
+  # ── Link-only sources (reachable, but a human should read the page) ───────
+  - id: kaust-admissions
+    programmeId: kaust-fellowship
+    url: "https://admissions.kaust.edu.sa/fees-funding"
+    fallbackUrl: "https://admissions.kaust.edu.sa/"
+    adapter: link-only
+    note: "Behind Imperva/Incapsula bot protection; automated reads are unreliable, so this stays link-only."
+
+  - id: aalto-scholarships
+    programmeId: aalto-scholarship
+    url: "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees"
+    adapter: link-only
+    note: "Scholarship terms live inside a large admissions site; dates are curated, page is link-checked."
+
+  - id: eiffel-campusfrance
+    programmeId: eiffel-excellence
+    url: "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
+    adapter: link-only
+    note: "Nominated deadlines are published per campaign; page is link-checked."
+
+  - id: stipendium-hungaricum
+    programmeId: stipendium-hungaricum
+    url: "https://stipendiumhungaricum.hu/"
+    fallbackUrl: "https://apply.stipendiumhungaricum.hu/"
+    adapter: link-only
+    note: "The pack's /apply/ link returned 404; the official homepage is used instead."
+
+  - id: si-scholarships
+    programmeId: si-scholarship
+    url: "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/"
+    adapter: link-only
+    note: "Portal windows change yearly; page is link-checked."
+
+  - id: turkiye-burslari
+    programmeId: turkiye-burslari
+    url: "https://turkiyeburslari.gov.tr/"
+    adapter: link-only
+    note: "JavaScript-rendered portal; open manually to apply or verify dates."
+
+  - id: padua-excellence
+    programmeId: padua-excellence
+    url: "https://www.unipd.it/en/padua-international-excellence-scholarship-programme"
+    adapter: link-only
+    note: "Exact dates sit in the Call for admission PDF linked from this page."
+
+  - id: csc-campuschina
+    programmeId: csc-chinese-government
+    url: "https://www.campuschina.org/"
+    adapter: link-only
+    note: "WAF/412 responses are common; page is link-checked and flagged if blocked."
+
+  - id: mbzuai-admissions
+    programmeId: mbzuai
+    url: "https://mbzuai.ac.ae/admissions/graduate-masters-admissions/"
+    fallbackUrl: "https://mbzuai.ac.ae/admissions/"
+    adapter: link-only
+    note: "Returned 403/WAF during research; open manually."
+
+  - id: taiwan-scholarships
+    programmeId: taiwan-moe
+    url: "https://taiwanscholarship.moe.gov.tw/"
+    adapter: link-only
+    note: "Application windows are published per Taipei representative office."
+
+  - id: jemaro-deadlines
+    programmeId: jemaro
+    url: "https://jemaro.ec-nantes.fr/english-version/admission/deadlines"
+    adapter: link-only
+    note: "Site was intermittently unreachable during research; open manually if flagged."
+
+  - id: studyinkorea
+    programmeId: gks-g
+    url: "https://www.studyinkorea.go.kr/"
+    adapter: link-only
+    note: "Frequently slow/unreachable from automated checks; 2027 call not yet published."
+
+  - id: mext-studyinjapan
+    programmeId: mext-university-recommendation
+    url: "https://www.studyinjapan.go.jp/en/planning/scholarship/"
+    adapter: link-only
+    note: "Each graduate school publishes its own window; overview page is link-checked."
+
+  - id: mext-embassy-studyinjapan
+    programmeId: mext-embassy-recommendation
+    url: "https://www.studyinjapan.go.jp/en/planning/scholarship/"
+    adapter: link-only
+    note: "Same overview page as the university-recommendation route; the Abuja embassy publishes the annual call."
+
+  - id: skoltech-admissions
+    programmeId: skoltech
+    url: "https://www.skoltech.ru/en/admissions/"
+    adapter: skoltech-admissions
+    note: "Parses the page's open/closed status sentence; rounds are announced without fixed dates."
+
+  - id: tohoku-space-robotics
+    programmeId: tohoku-space-robotics
+    url: "https://astro2.mech.tohoku.ac.jp/"
+    adapter: link-only
+    note: "Lab page (Prof. Kazuya Yoshida); MEXT windows are announced by the graduate school."
+
+  - id: hkust-pgs
+    programmeId: hk-mphil-pgs
+    url: "https://fytgs.hkust.edu.hk/admissions/Admissions-to-Hong-Kong-Campus/submitting-an-application/scholarships-and-fees"
+    adapter: link-only
+    note: "University-wide PGS page; other Hong Kong universities publish their own equivalents."
+
+  - id: khalifa-scholarships
+    programmeId: khalifa-msc
+    url: "https://www.ku.ac.ae/scholarships-postgraduate"
+    adapter: link-only
+    note: "Official postgraduate scholarship page; rounds announced separately."
+
+  - id: ntu-computing
+    programmeId: ntu-meng-research
+    url: "https://www.ntu.edu.sg/computing"
+    adapter: link-only
+    note: "College landing page; lab-level funding terms must be confirmed with professors."
+
+  - id: cmu-africa
+    programmeId: cmu-africa
+    url: "https://africa.cmu.edu/"
+    fallbackUrl: "https://www.cmu.edu/"
+    adapter: link-only
+    note: "Was unreachable from automated checks during research; open manually."
+
+  - id: aims-ammi
+    programmeId: ammi
+    url: "https://aimsammi.org/admission-2/"
+    fallbackUrl: "https://aimsammi.org/"
+    adapter: link-only
+    note: "Site was down during research; open manually."
+
+  - id: aims-ai4science
+    programmeId: aims-ai4science
+    url: "https://ai.aims.ac.za/apply"
+    adapter: link-only
+    note: "AIMS South Africa AI-for-Science page; other centres publish separate calls."
+
+  - id: unibo-grants
+    programmeId: bologna-action2
+    url: "https://www.unibo.it/en/study/study-grants-and-subsidies/scholarships-and-funding-opportunities"
+    fallbackUrl: "https://www.unibo.it/en"
+    adapter: link-only
+    note: "Study-grant hub; Action 2 calls are published in spring."
+
+  - id: polimi-merit
+    programmeId: polimi-merit
+    url: "https://www.polimi.it/"
+    adapter: link-only
+    note: "2027-28 call closed 15 Dec 2026; next call ≈ Nov–Dec 2027."
+
+  - id: nigeria-bea
+    programmeId: bea-nigeria
+    url: "https://scholarship.education.gov.ng/"
+    adapter: link-only
+    note: "Calls are announced irregularly; page is link-checked."
+
+  - id: tu-delft-scholarships
+    programmeId: tu-delft-effen
+    url: "https://www.tudelft.nl/en/education/practical-matters/scholarships"
+    fallbackUrl: "https://www.tudelft.nl/en/"
+    adapter: link-only
+    note: "Returned 403 to automated checks during research; open manually."
+
+  - id: cscuk-shared
+    programmeId: commonwealth-shared
+    url: "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/"
+    adapter: link-only
+    note: "2027-28 round closed; next cycle Sep–Dec 2027."
+
+  - id: chevening-eligibility
+    programmeId: chevening
+    url: "https://www.chevening.org/resource-hub/guidance/eligibility/"
+    fallbackUrl: "https://www.chevening.org/"
+    adapter: link-only
+    note: "Future target (work-experience gate); page is link-checked."
+
+  - id: ptdf
+    programmeId: ptdf-overseas
+    url: "https://scholarship.ptdf.gov.ng/"
+    adapter: link-only
+    note: "Not an overseas scheme under the 2026/27 guidelines; watchlist only."

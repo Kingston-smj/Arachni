@@ -1,0 +1,29 @@
+{
+  "name": "@arachni/scrapers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Weekly auto-check + adapter pipeline that produces data/scholarships.json.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "refresh": "tsx src/index.ts",
+    "refresh:offline": "tsx src/index.ts --offline",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@arachni/schema": "0.1.0",
+    "cheerio": "^1.2.0",
+    "robots-parser": "^3.0.1",
+    "yaml": "^2.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

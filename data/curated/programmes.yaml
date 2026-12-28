@@ -1,0 +1,1947 @@
+# Arachni — curated programme records (seed: 2027 Funding Pack, verified 16 Dec 2026)
+#
+# This file is the human-verified layer. The weekly auto-check never overwrites
+# these facts; it records what the primary-source pages say and flags conflicts
+# as "deadline drift" for a human to review.
+#
+# Schema: packages/schema/src/index.ts (CuratedProgrammeSchema)
+# Conventions:
+#   - countries = where you STUDY (ISO-2 codes, see COUNTRIES in the schema)
+#   - housing/flights/insurance/researchGrant/laptop: "yes" only for dedicated
+#     provision; cash stipends do not count as housing (see stipend.note)
+#   - unknown beats guessed: use "unknown" / null when the pack did not verify it
+
+- id: pnst-kyutech
+  name: "PNST Fellowship — Post-graduate study on Nano-Satellite Technologies"
+  host: "Kyushu Institute of Technology (Kyutech) — Space Engineering International Course"
+  funder: "UNOOSA + Government of Japan (MEXT) + Kyutech"
+  countries: [JP]
+  fields: [space, automation]
+  programmeType: research
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+    stipend:
+      amount: 144000
+      currency: JPY
+      period: month
+      note: "≈ ¥144,000/month (MEXT Research Student); meant to cover housing, food and local transport"
+    summary: "MEXT research student stipend ≈ ¥144,000/month + Kyutech pays tuition and entrance fees + economy airfare"
+  durationMonths: 24
+  durationNote: "2-year master's; up to 3 master's + 3 doctoral fellowships"
+  deadline:
+    kind: fixed
+    opens: "2026-12-01"
+    closes: "2027-01-03"
+    label: "Closes 3 Jan 2027, 23:59 JST"
+    confidence: confirmed
+    note: "Opened 1 Dec 2026; page updated 9 Dec 2026."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "yes"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "For nationals of developing countries or non-space-faring nations. Bachelor's degree needed for the master's track."
+  mechanics:
+    route: central
+    routeNote: "Register via the UNOOSA PNST page, then submit forms to Kyutech — no professor contact needed."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "No fee stated in the call; confirm on the official page."
+    intake: "Oct 2027 (SEIC)"
+    rounds: fixed
+    mode: on-campus
+    note: "Registration uses a Microsoft Forms link; if blocked, email pnst.space [at] mail.kyutech.jp."
+  professor:
+    useful: not_needed
+    note: "Not needed (direct application). Optional: email LaSEINE (Prof. Mengu Cho) with a specific nano-satellite subsystem idea. Queries: pnst.space@mail.kyutech.jp"
+    labs:
+      - name: "LaSEINE nano-satellite lab — Prof. Mengu Cho"
+        url: "https://www.unisec-global.org/ddc/cho.html"
+        note: "Optional contact; PNST itself is a direct application."
+  competition: low
+  hiddenGem: true
+  tags: [developing-countries, space, low-volume, no-professor-needed]
+  notes: "Best space-exploration deal on the 2027 list: full MEXT funding + airfare, limited to developing-country nationals. Up to 3 master's fellows."
+  links:
+    official: "https://www.unoosa.org/oosa/en/ourwork/access2space4all/PNST/PNST_Rounds.html"
+  verifiedOn: "2026-12-16"
+
+- id: kaust-fellowship
+  name: "KAUST Fellowship (MS)"
+  host: "King Abdullah University of Science and Technology (KAUST)"
+  funder: "KAUST"
+  countries: [SA]
+  fields: [ai, robotics, automation, engineering, cs]
+  programmeType: research
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      housing: "yes"
+      insurance: "yes"
+    stipend:
+      amount: 20000
+      currency: USD
+      period: year
+      note: "≈ USD 20,000/year MS stipend"
+    summary: "Full tuition + bench fee (to USD 35k/yr) + ≈ USD 20,000/yr MS stipend + housing + medical + relocation"
+    note: "Awarded to 90%+ of admits; relocation allowance mentioned, airfare not stated."
+  durationMonths: 24
+  durationNote: "MS thesis track; typically 2 years"
+  deadline:
+    kind: fixed
+    opens: "2026-09-28"
+    closes: "2027-01-03"
+    label: "Fall 2027 round 2: closes 3 Jan 2027 (verify)"
+    confidence: reported
+    note: "Round opened 28 Sep 2026; confirm on the official admissions timeline."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: { value: 3.0, scale: 4.0 }
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Published minimum ≈ 3.0/4.0. English proficiency test normally required (waivers possible for English-medium degrees — ask admissions)."
+  mechanics:
+    route: mixed
+    routeNote: "Central application for the KAUST Fellowship; a professor replying to a focused MS inquiry helps."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Not verified — check the official admissions page."
+    intake: "Fall 2027 (Aug/Sep)"
+    rounds: window
+    mode: on-campus
+    note: "Free-tuition model makes it realistic for strong 2:1 graduates."
+  professor:
+    useful: high
+    note: "High leverage — professor replies matter. Email potential PIs before the deadline with a one-page research memo."
+    labs:
+      - name: "KAUST Robotics (ECE research area)"
+        url: "https://ece.kaust.edu.sa/research-areas/robotics"
+  competition: moderate
+  hiddenGem: false
+  tags: [thesis-ms, professor-helpful, gulf]
+  notes: "Deadline 3 Jan 2027 (verify). Full funding for 90%+ of admits; competition is moderate-high."
+  links:
+    official: "https://admissions.kaust.edu.sa/fees-funding"
+  verifiedOn: "2026-12-16"
+
+- id: aalto-scholarship
+  name: "Aalto University master's + scholarship"
+  host: "Aalto University"
+  funder: "Aalto University"
+  countries: [FI]
+  fields: [robotics, automation, ai, cs]
+  programmeType: taught
+  funderType: university
+  funding:
+    type: tuition_waiver
+    coverage:
+      tuition: partial
+    summary: "Tuition fee waiver for a limited number of top admits (awarded at admission; no separate application)"
+    note: "No living-cost stipend. Waiver may be full or partial — check the award letter."
+  durationMonths: 24
+  durationNote: "2-year master's"
+  deadline:
+    kind: fixed
+    closes: "2027-01-05"
+    label: "Closes 5 Jan 2027"
+    confidence: confirmed
+    note: "One annual round; scholarship is automatic with the programme application."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Considered automatically for fee-paying non-EU/EEA applicants."
+  mechanics:
+    route: central
+    routeNote: "Apply to the master's programme in the January round; scholarship consideration is automatic."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check Aalto's application fee for non-EU/EEA applicants."
+    intake: "Sep 2027"
+    rounds: fixed
+    mode: on-campus
+  professor:
+    useful: medium
+    note: "Medium leverage — a lab-fit email helps, but the scholarship decision is central."
+    labs:
+      - name: "Intelligent Robotics — Prof. Ville Kyrki"
+        url: "https://irobotics.aalto.fi/"
+  competition: moderate
+  hiddenGem: false
+  tags: [tuition-waiver, nordic]
+  notes: "Finland is otherwise cheap to live in; the scholarship itself is competitive."
+  links:
+    official: "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees"
+  verifiedOn: "2026-12-16"
+
+- id: eiffel-excellence
+  name: "Eiffel Excellence Scholarship"
+  host: "French universities and grandes écoles (you enrol at the school)"
+  funder: "French Ministry for Europe and Foreign Affairs"
+  countries: [FR]
+  fields: [engineering, robotics, ai, business]
+  programmeType: mixed
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: partial
+      insurance: "yes"
+    stipend:
+      amount: 1400
+      currency: EUR
+      period: month
+      note: "€1,400/month (master's allowance)"
+    summary: "€1,400/month + travel and insurance; tuition is usually waived by the host school"
+    note: "Tuition waiver comes from the host school, not the Eiffel stipend itself."
+  durationMonths: null
+  durationNote: "Varies by host programme — check the school's duration"
+  deadline:
+    kind: fixed
+    closes: "2027-01-06"
+    label: "Institution nomination deadline: 6 Jan 2027"
+    confidence: confirmed
+    note: "You cannot apply yourself — a programme director must nominate you."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: unknown
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "Nomination by a French institution is mandatory; candidates cannot apply directly. Check nationality and age criteria on the official call."
+  mechanics:
+    route: institution_nomination
+    routeNote: "Must be nominated by a French school or programme director — email them well before 6 Jan 2027."
+    separateForm: "yes"
+    applicationFee:
+      state: free
+      note: "No fee to be nominated; the school submits the Eiffel application."
+    intake: "Sep 2027"
+    rounds: fixed
+    mode: on-campus
+  professor:
+    useful: high
+    note: "Very high — you must get a school or professor to nominate you. One of the best cold-email targets."
+  competition: moderate
+  hiddenGem: false
+  tags: [requires-nomination, professor-helpful, france, business-friendly]
+  notes: "Engineering + management. Needs a programme director/professor to nominate you — the same cold-email motion as research master's."
+  links:
+    official: "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
+  verifiedOn: "2026-12-16"
+
+- id: kaist-scholarship
+  name: "KAIST International Graduate Admission + Scholarship"
+  host: "KAIST — Korea Advanced Institute of Science and Technology"
+  funder: "KAIST (KAIST Scholarship / KGPS)"
+  countries: [KR]
+  fields: [robotics, ai, engineering, space]
+  programmeType: research
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      insurance: "yes"
+    stipend:
+      amount: 1000000
+      currency: KRW
+      period: month
+      note: "KGPS: KRW 1,000,000/month for 4 semesters; standard KAIST Scholarship stipend may be lower"
+    summary: "Full tuition + stipend + insurance; 94% of international students funded; KGPS full tuition + KRW 1,000,000/month for 4 semesters"
+  durationMonths: 24
+  durationNote: "Thesis-based MS; KGPS lasts 4 semesters"
+  deadline:
+    kind: window
+    opens: "2027-01-07"
+    closes: "2027-02-05"
+    label: "7 Jan – 5 Feb 2027 (Fall 2027 entry)"
+    confidence: confirmed
+    note: "Select the KAIST Scholarship (or KGPS) in the application."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: { value: 3.0, scale: 4.0 }
+    englishTest: required
+    gre: optional
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "Published minimum ≈ 3.0/4.0. English proficiency required (waivers possible for English-medium degrees — confirm with admissions)."
+  mechanics:
+    route: mixed
+    routeNote: "Central application; tick the KAIST Scholarship box. A professor/lab contact strongly helps for RA top-ups."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check KAIST's international application fee on the online form."
+    intake: "Fall 2027 (Sep); Spring 2027 round closed Sep 2026"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: high
+    note: "Very high — faculty routinely take thesis MS students into funded labs. Email before 5 Feb 2027."
+  competition: moderate
+  hiddenGem: false
+  tags: [thesis-ms, professor-helpful, korea]
+  notes: "94% of international students funded. Apply 7 Jan–5 Feb 2027; KGPS is the flagship: full tuition + KRW 1M/month."
+  links:
+    official: "https://admission.kaist.ac.kr/intl-graduate/"
+  verifiedOn: "2026-12-16"
+
+- id: qecs
+  name: "Queen Elizabeth Commonwealth Scholarships (QECS) — cycle 1"
+  host: "ACU member universities (cycle 1 hosts: Eswatini, Kenya, Lesotho)"
+  funder: "Association of Commonwealth Universities + host universities"
+  countries: [SZ, KE, LS]
+  fields: [any]
+  programmeType: mixed
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+      researchGrant: "yes"
+    stipend:
+      note: "living allowance + arrival allowance (amount not stated on the programme page; stipend covers accommodation)"
+    summary: "Full tuition + living allowance + return flights + arrival allowance + research support grant"
+  durationMonths: 24
+  durationNote: "Any 2-year master's listed by host universities (research-heavy allowed)"
+  deadline:
+    kind: window
+    opens: "2026-11-26"
+    closes: "2027-01-13"
+    label: "Cycle 1: 26 Nov 2026 – 13 Jan 2027, 15:00 UTC"
+    confidence: confirmed
+    note: "Cycle 2 opens around Mar/Apr 2027 with different host universities."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: { value: 3.0, scale: 4.0 }
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Commonwealth citizens; requires an upper second-class (2:1) degree (≈ 3.0/4.0). Only listed courses at host universities are eligible."
+  mechanics:
+    route: central
+    routeNote: "Apply through the ACU online system for your chosen host/course, and apply to the university at the same time."
+    separateForm: "yes"
+    applicationFee:
+      state: free
+      note: "No application fee for QECS; the university's own application fee may still apply."
+    intake: "2027 (host-dependent)"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central selection. Only listed host courses are eligible."
+  competition: low
+  hiddenGem: true
+  tags: [commonwealth, africa-focused, no-professor-needed]
+  notes: "Cycle 1 hosts for 2027 are Eswatini, Kenya (TU-K) and Lesotho — check the eligible course lists before investing time."
+  links:
+    official: "https://www.acu.ac.uk/funding-opportunities/for-students/scholarships/queen-elizabeth-commonwealth-scholarships/"
+  verifiedOn: "2026-12-16"
+
+- id: stipendium-hungaricum
+  name: "Stipendium Hungaricum"
+  host: "Hungarian universities (Corvinus, BME, Debrecen and others)"
+  funder: "Hungarian Government / Tempus Public Foundation"
+  countries: [HU]
+  fields: [engineering, cs, ai, business]
+  programmeType: taught
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      housing: partial
+      insurance: "yes"
+    stipend:
+      note: "modest monthly stipend (amount set annually) + accommodation contribution"
+    summary: "Tuition waiver + modest monthly stipend + accommodation contribution + insurance"
+  durationMonths: 24
+  durationNote: "2-year master's (some programmes 1.5 years)"
+  deadline:
+    kind: fixed
+    closes: "2027-01-15"
+    label: "Closes 15 Jan 2027"
+    confidence: confirmed
+    note: "Confirm Nigeria on the official sending-partner list before applying."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "Nigeria is an eligible sending partner (confirm on the official partner list). Country quota applies."
+  mechanics:
+    route: central
+    routeNote: "Apply online via the Stipendium Hungaricum portal; the sending partner nominates."
+    separateForm: "no"
+    applicationFee:
+      state: free
+      note: "No application fee usually — confirm on the portal."
+    intake: "Sep 2027"
+    rounds: fixed
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central application with a country quota."
+  competition: moderate
+  hiddenGem: false
+  tags: [government, business-friendly, no-professor-needed]
+  notes: "Covers engineering, CS/AI and business/management. Deadline 15 Jan 2027."
+  links:
+    official: "https://stipendiumhungaricum.hu/"
+  verifiedOn: "2026-12-16"
+
+- id: kth-scholarship
+  name: "KTH Scholarship"
+  host: "KTH Royal Institute of Technology"
+  funder: "KTH Royal Institute of Technology"
+  countries: [SE]
+  fields: [robotics, automation, ai, engineering]
+  programmeType: taught
+  funderType: university
+  funding:
+    type: tuition_waiver
+    coverage:
+      tuition: full
+    summary: "Full tuition for one or two years (not living costs); 65 of 718 applicants nominated in 2026 (≈ 9%)"
+    note: "Does not include living costs."
+  durationMonths: 24
+  durationNote: "1- or 2-year master's; scholarship follows the programme length"
+  deadline:
+    kind: fixed
+    opens: "2026-12-01"
+    closes: "2027-01-15"
+    label: "1 Dec 2026 – 15 Jan 2027"
+    confidence: confirmed
+    note: "Results announced 1 April 2027. Must apply to a KTH master's as first priority and pay the application fee."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Must be a fee-paying student; the KTH master's programme must be your first priority; documents due 1 February."
+  mechanics:
+    route: central
+    routeNote: "Apply to a KTH master's via universityadmissions.se first, then submit the KTH Scholarship form on the programme page."
+    separateForm: "yes"
+    applicationFee:
+      state: paid
+      amount: 900
+      currency: SEK
+      note: "universityadmissions.se application fee (first choice), paid before the scholarship application."
+    intake: "Aug/Sep 2027"
+    rounds: fixed
+    mode: on-campus
+    note: "Not available for joint Erasmus+/EIT programmes or the joint Computer Simulation programme."
+  professor:
+    useful: low
+    note: "Low-medium leverage — a fit email helps, but the scholarship is central."
+    labs:
+      - name: "Div. Robotics, Perception & Learning — Prof. Danica Kragic"
+        url: "https://www.kth.se/profile/dani/"
+  competition: moderate
+  hiddenGem: false
+  tags: [tuition-waiver, nordic]
+  notes: "9% nomination rate (65/718 in 2026). Pair with the SI Scholarship (separate application)."
+  links:
+    official: "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827"
+  verifiedOn: "2026-12-16"
+- id: si-scholarship
+  name: "SI Scholarship for Global Professionals"
+  host: "Swedish universities (via the Swedish Institute)"
+  funder: "Swedish Institute (government agency)"
+  countries: [SE]
+  fields: [robotics, ai, engineering, business]
+  programmeType: taught
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+      insurance: "yes"
+    stipend:
+      amount: 12000
+      currency: SEK
+      period: month
+      note: "SEK 12,000/month"
+    summary: "Full tuition + SEK 12,000/month + SEK 15,000 travel grant + insurance"
+    note: "Needs demonstrated work experience and leadership."
+  durationMonths: 24
+  durationNote: "Eligible master's programmes (1–2 years)"
+  deadline:
+    kind: window
+    opens: "2027-02-08"
+    closes: "2027-02-24"
+    label: "Programmes by 15 Jan 2027 · SI portal 8–24 Feb 2027"
+    confidence: confirmed
+    note: "You must first apply to an eligible master's programme (by 15 Jan 2027, e.g. KTH) and then submit the SI application in the 8–24 Feb window."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: required
+    ageCapYears: null
+    language: english
+    notes: "Needs demonstrated work experience and leadership (internship + NACES presidency are the argument). Nigeria is eligible."
+  mechanics:
+    route: central
+    routeNote: "Apply to the master's programme first; then submit the SI Scholarship application in the portal window."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "SI application is separate from the university application (which has its own fee)."
+    intake: "Aug/Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central selection."
+  competition: moderate
+  hiddenGem: false
+  tags: [government, nordic, work-experience]
+  notes: "Full tuition + SEK 12,000/month + travel grant. Programme deadline 15 Jan 2027; SI portal 8–24 Feb 2027."
+  links:
+    official: "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/"
+  verifiedOn: "2026-12-16"
+
+- id: turkiye-burslari
+  name: "Türkiye Bursları (Türkiye Scholarships)"
+  host: "Turkish universities (METU, İTÜ, Boğaziçi and others)"
+  funder: "Republic of Türkiye"
+  countries: [TR]
+  fields: [engineering, ai, business, cs]
+  programmeType: taught
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      housing: "yes"
+      flights: "yes"
+      insurance: "yes"
+    stipend:
+      note: "monthly stipend set annually by Türkiye Bursları"
+    summary: "Tuition + monthly stipend + accommodation + flights + 1-year Turkish language course"
+  durationMonths: 24
+  durationNote: "2-year master's + 1-year Turkish course"
+  deadline:
+    kind: window
+    opens: "2027-01-10"
+    closes: "2027-02-20"
+    label: "10 Jan – 20 Feb 2027 (annual calendar)"
+    confidence: confirmed
+    note: "Single application for tuition, stipend and housing."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: 30
+    language: both
+    notes: "Age limit: under 30 for master's applicants (verify). Engineering and business administration both funded. No professor needed."
+  mechanics:
+    route: central
+    routeNote: "Single online application through the Türkiye Bursları portal."
+    separateForm: "no"
+    applicationFee:
+      state: free
+      note: "No application fee."
+    intake: "Sep/Oct 2027"
+    rounds: window
+    mode: on-campus
+    note: "Website is JavaScript-heavy; open it manually if automated checks cannot read it."
+  professor:
+    useful: not_needed
+    note: "Not needed — central application with country quota."
+  competition: moderate
+  hiddenGem: false
+  tags: [government, business-friendly, no-professor-needed]
+  notes: "Engineering and business administration. 10 Jan–20 Feb 2027; includes a 1-year Turkish course."
+  links:
+    official: "https://turkiyeburslari.gov.tr/"
+  verifiedOn: "2026-12-16"
+
+- id: padua-excellence
+  name: "Padua International Excellence Scholarship"
+  host: "University of Padua"
+  funder: "University of Padua"
+  countries: [IT]
+  fields: [robotics, automation, ai, engineering]
+  programmeType: taught
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      amount: 8000
+      currency: EUR
+      period: year
+      note: "€8,000/year gross, paid in two €4,000 instalments; may not cover every living cost"
+    summary: "€8,000/yr + full fee exemption; applying to the degree programme is the scholarship application"
+  durationMonths: 24
+  durationNote: "2-year master's (scholarship follows the programme)"
+  deadline:
+    kind: fixed
+    closes: "2027-02-02"
+    label: "First call ≈ 2 Feb 2027 (verify)"
+    confidence: reported
+    note: "Scholarships are mainly reserved for the first selection round; the exact date lives in the Call for admission PDF."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Requires a foreign university degree and application to an English-taught degree programme. No separate scholarship form."
+  mechanics:
+    route: central
+    routeNote: "Apply to the degree programme; you are automatically considered for the scholarship."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check the degree programme's application fee in the Call."
+    intake: "Sep 2027"
+    rounds: fixed
+    mode: on-campus
+  professor:
+    useful: low
+    note: "Low-medium leverage from professors (central selection) — degree application = scholarship application."
+  competition: low
+  hiddenGem: true
+  tags: [italy, central, no-separate-form]
+  notes: "Low applicant volume vs Northern Europe. Up to 73 scholarships; main round first."
+  links:
+    official: "https://www.unipd.it/en/padua-international-excellence-scholarship-programme"
+  verifiedOn: "2026-12-16"
+
+- id: csc-chinese-government
+  name: "Chinese Government Scholarship (CSC)"
+  host: "Chinese universities (HIT, Beihang, NPU, SJTU, ZJU and others)"
+  funder: "Chinese Ministry of Education (CSC)"
+  countries: [CN]
+  fields: [robotics, ai, space, business, engineering]
+  programmeType: mixed
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      housing: "yes"
+      insurance: "yes"
+    stipend:
+      amount: 3000
+      currency: CNY
+      period: month
+      note: "≈ CNY 3,000/month"
+    summary: "Tuition + dormitory + ≈ CNY 3,000/month + insurance"
+  durationMonths: 36
+  durationNote: "Master's typically 3 years (check the host university)"
+  deadline:
+    kind: fixed
+    closes: "2027-02-05"
+    label: "≈ 5 Feb 2027 (embassy route; verify)"
+    confidence: reported
+    note: "University routes often run Jan–Mar; embassy route reported ≈ 5 Feb 2027."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "A professor's acceptance letter strongly helps the university route. English-taught programmes available at many host universities."
+  mechanics:
+    route: mixed
+    routeNote: "Two routes: apply through the embassy/CSC portal (choose universities), or directly via a university with a professor's acceptance letter."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "Campus China application is free; some universities add their own fee."
+    intake: "Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: high
+    note: "High for the university route — a professor's acceptance letter is the lever."
+  competition: moderate
+  hiddenGem: false
+  tags: [government, professor-helpful, business-friendly]
+  notes: "Embassy route reported ≈ 5 Feb 2027 (verify); university routes often Jan–Mar. Aerospace/robotics at HIT, Beihang, NPU, SJTU, ZJU."
+  links:
+    official: "https://www.campuschina.org/"
+  verifiedOn: "2026-12-16"
+
+- id: mbzuai
+  name: "MBZUAI graduate scholarships (MSc)"
+  host: "Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)"
+  funder: "MBZUAI"
+  countries: [AE]
+  fields: [ai, robotics, cs]
+  programmeType: research
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      note: "Full funding historically for full-time admits (stipend and housing terms not verified for 2027)"
+    summary: "Full funding historically for full-time MSc/PhD admits (tuition + stipend)"
+    note: "Confirm the current package on the official admissions page."
+  durationMonths: 24
+  durationNote: "2-year MSc"
+  deadline:
+    kind: fixed
+    closes: "2027-02-28"
+    label: "Master in Applied AI: 28 Feb 2027 (most other programmes closed 15 Dec 2026)"
+    confidence: confirmed
+    note: "Most other MSc programmes closed on 15 Dec 2026."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: { value: 3.0, scale: 4.0 }
+    englishTest: required
+    gre: optional
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Highly competitive. Published minimum ≈ 3.0/4.0."
+  mechanics:
+    route: mixed
+    routeNote: "Central online application; a professor/lab contact can help, but admission is competitive."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check the admissions portal."
+    intake: "Fall 2027"
+    rounds: fixed
+    mode: on-campus
+    note: "Site returned 403/WAF to automated checks — open it manually."
+  professor:
+    useful: high
+    note: "Medium-high — a professor reply helps, but admission is highly competitive."
+    labs:
+      - name: "MBZUAI Robotics"
+        url: "https://mbzuai.ac.ae/academics/study-area/robotics"
+  competition: high
+  hiddenGem: false
+  tags: [gulf, stretch, ai]
+  notes: "Stretch option: most 2027 deadlines passed 15 Dec 2026; Master in Applied AI closes 28 Feb 2027. Website returned 403 to automated checks."
+  links:
+    official: "https://mbzuai.ac.ae/admissions/graduate-masters-admissions/"
+  verifiedOn: "2026-12-16"
+
+- id: taiwan-moe
+  name: "Taiwan MOE Taiwan Scholarship"
+  host: "Taiwanese universities (NTU, NYCU, NCKU, NTHU and others)"
+  funder: "Taiwan Ministry of Education / Taipei representative offices"
+  countries: [TW]
+  fields: [engineering, cs, ai, robotics]
+  programmeType: taught
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      amount: 20000
+      currency: TWD
+      period: month
+      note: "≈ NT$20,000/month for master's (verify)"
+    summary: "Tuition + monthly stipend (≈ NT$20,000 for master's, verify)"
+  durationMonths: 24
+  durationNote: "Master's up to 2 years"
+  deadline:
+    kind: window
+    opens: "2027-02-01"
+    closes: "2027-03-31"
+    label: "1 Feb – 31 Mar 2027 (general window; per Taipei office)"
+    confidence: confirmed
+    note: "Apply via the Taipei representative office in Nigeria; windows can differ by office."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "Open to international students; check the Taipei office's country rules. Low applicant volume."
+  mechanics:
+    route: central
+    routeNote: "Apply through the Taipei representative office (and directly to the university)."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "Check the Taipei office's instructions."
+    intake: "Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central selection via the Taipei representative office."
+  competition: low
+  hiddenGem: true
+  tags: [government, low-volume, no-professor-needed]
+  notes: "Low applicant volume; tuition + ≈ NT$20,000/month. Window 1 Feb–31 Mar 2027."
+  links:
+    official: "https://taiwanscholarship.moe.gov.tw/"
+  verifiedOn: "2026-12-16"
+
+- id: jemaro
+  name: "JEMARO — Erasmus Mundus Joint Master in Advanced Robotics"
+  host: "Centrale Nantes, University of Genoa, Warsaw University of Technology, Keio University"
+  funder: "European Union (Erasmus Mundus)"
+  countries: [FR, IT, PL, JP]
+  fields: [robotics, automation, ai]
+  programmeType: taught
+  funderType: eu_programme
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+      insurance: "yes"
+    stipend:
+      amount: 1400
+      currency: EUR
+      period: month
+      note: "≈ €1,400/month Erasmus Mundus scholarship"
+    summary: "Erasmus Mundus scholarship: full tuition + ≈ €1,400/month + travel/insurance"
+  durationMonths: 24
+  durationNote: "2-year joint master's with mobility across countries"
+  deadline:
+    kind: fixed
+    closes: "2027-03-10"
+    label: "≈ 10 Mar 2027 (reported; verify)"
+    confidence: reported
+    note: "Date reported for 2027; the site was intermittently unreachable during research."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Open to international applicants; check programme-specific bachelor's requirements."
+  mechanics:
+    route: central
+    routeNote: "Apply directly to the JEMARO consortium; Erasmus Mundus scholarship consideration is automatic."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check the JEMARO admissions page."
+    intake: "Sep 2027"
+    rounds: fixed
+    mode: on-campus
+    note: "Mobility across Nantes, Genoa, Warsaw and Keio."
+  professor:
+    useful: not_needed
+    note: "Not needed — consortium selection."
+  competition: moderate
+  hiddenGem: false
+  tags: [eu-programme, robotics, mobility]
+  notes: "Erasmus Mundus joint master's across Nantes, Genoa, Warsaw and Keio; reported deadline ≈ 10 Mar 2027 (verify)."
+  links:
+    official: "https://jemaro.ec-nantes.fr/english-version/admission/deadlines"
+  verifiedOn: "2026-12-16"
+
+- id: gks-g
+  name: "Global Korea Scholarship — Graduate (GKS-G)"
+  host: "Korean universities (NIIED)"
+  funder: "NIIED / Korean Government"
+  countries: [KR]
+  fields: [robotics, ai, business, engineering]
+  programmeType: mixed
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+    stipend:
+      amount: 1000000
+      currency: KRW
+      period: month
+      note: "≈ KRW 1,000,000/month for master's"
+    summary: "Tuition + ≈ KRW 1M/month + flights + settlement allowance + 1-year Korean course"
+  durationMonths: 36
+  durationNote: "1-year Korean language course + 2-year master's"
+  deadline:
+    kind: tba
+    label: "Feb–Mar 2027 (watch official call)"
+    confidence: tba
+    note: "2027 call was not yet published at research time; the embassy track typically runs Feb–Mar."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: 40
+    language: both
+    notes: "Under 40 for master's (verify). Embassy track runs via the Korean Embassy in Abuja; university track is separate."
+  mechanics:
+    route: central
+    routeNote: "Apply via the Korean Embassy in Abuja (embassy track) or directly to a Korean university (university track)."
+    separateForm: "yes"
+    applicationFee:
+      state: free
+      note: "No fee for the embassy track; university track may vary."
+    intake: "Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: low
+    note: "Low for the embassy track; professor contact helps the university track."
+  competition: moderate
+  hiddenGem: false
+  tags: [government, business-friendly, no-professor-needed, korea]
+  notes: "2027 call not yet published; embassy track typically Feb–Mar. Includes a 1-year Korean course; business administration eligible."
+  links:
+    official: "https://www.studyinkorea.go.kr/"
+  verifiedOn: "2026-12-16"
+- id: mext-university-recommendation
+  name: "MEXT University Recommendation"
+  host: "Japanese universities (Tohoku, Kyutech, Tokyo Tech, NAIST, JAIST and others)"
+  funder: "Japanese Government (MEXT)"
+  countries: [JP]
+  fields: [robotics, space, ai, engineering]
+  programmeType: research
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+    stipend:
+      amount: 144000
+      currency: JPY
+      period: month
+      note: "≈ ¥144,000/month (MEXT Research Student)"
+    summary: "Full tuition + ≈ ¥144,000/month + flights"
+  durationMonths: 24
+  durationNote: "2-year master's (some include 6-month Japanese prep)"
+  deadline:
+    kind: window
+    label: "Dec 2026 – Feb 2027 (per graduate school)"
+    confidence: reported
+    note: "Each graduate school sets its own window; the university must nominate you."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "You must be nominated by a Japanese university — hence the professor email."
+  mechanics:
+    route: professor_dependent
+    routeNote: "Find a professor who will nominate you through the university recommendation; there is no central application."
+    separateForm: "yes"
+    applicationFee:
+      state: free
+      note: "No fee for the MEXT nomination itself; university application rules vary."
+    intake: "Oct 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: high
+    note: "Very high — a professor nominates you. Japanese labs expect pre-contact."
+    labs:
+      - name: "Tohoku Space Robotics Lab — Prof. Kazuya Yoshida"
+        url: "https://astro2.mech.tohoku.ac.jp/"
+        note: "Flagship space-robotics lab in Japan."
+      - name: "Tohoku Dept. of Robotics"
+        url: "https://www.eng.tohoku.ac.jp/english/academics/studies/graduate/rb.html"
+      - name: "Kyutech LaSEINE — Prof. Mengu Cho"
+        url: "https://www.unisec-global.org/ddc/cho.html"
+  competition: moderate
+  hiddenGem: false
+  tags: [professor-helpful, japan, thesis-ms]
+  notes: "Windows vary by graduate school (typically Dec 2026–Feb 2027). Professor contact is the route."
+  links:
+    official: "https://www.studyinjapan.go.jp/en/planning/scholarship/"
+  verifiedOn: "2026-12-16"
+
+- id: mext-embassy-recommendation
+  name: "MEXT Embassy Recommendation (Embassy of Japan in Nigeria)"
+  host: "Japanese universities"
+  funder: "Japanese Government (MEXT)"
+  countries: [JP]
+  fields: [any]
+  programmeType: research
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+    stipend:
+      amount: 144000
+      currency: JPY
+      period: month
+      note: "≈ ¥144,000/month (MEXT Research Student)"
+    summary: "Full tuition + ≈ ¥144,000/month + flights"
+  durationMonths: 24
+  durationNote: "2-year master's (after a 6-month Japanese prep course)"
+  deadline:
+    kind: tba
+    label: "Annual (watch the Embassy of Japan in Abuja call)"
+    confidence: tba
+    note: "Annual cycle via Abuja; the call often appears around Apr–May."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "Open to all fields; document screening, written exams and interview at the embassy."
+  mechanics:
+    route: central
+    routeNote: "Apply through the Embassy of Japan in Nigeria (document screening, written exams, interview)."
+    separateForm: "yes"
+    applicationFee:
+      state: free
+      note: "No application fee."
+    intake: "2028 intake (applied for in 2027)"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: medium
+    note: "Medium — professors help with placement/acceptance, not the scholarship award."
+  competition: moderate
+  hiddenGem: false
+  tags: [government, any-field, no-professor-needed, japan]
+  notes: "Annual cycle via Abuja; watch the embassy call (often Apr–May). All fields."
+  links:
+    official: "https://www.studyinjapan.go.jp/en/planning/scholarship/"
+  verifiedOn: "2026-12-16"
+
+- id: skoltech
+  name: "Skoltech MSc + scholarship"
+  host: "Skoltech — Skolkovo Institute of Science and Technology"
+  funder: "Skoltech"
+  countries: [RU]
+  fields: [robotics, ai, space, engineering]
+  programmeType: research
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      amount: 40000
+      currency: RUB
+      period: month
+      note: "from RUB 40,000/month; tuition covered"
+    summary: "Scholarship from RUB 40,000/month + tuition covered; English-taught"
+  durationMonths: 24
+  durationNote: "2-year MSc"
+  deadline:
+    kind: tba
+    label: "Check portal — rounds; 2027 information in autumn"
+    confidence: tba
+    note: "Admission runs in rounds; check the official portal."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: { value: 3.0, scale: 4.0 }
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "English-taught; published minimum ≈ 3.0/4.0. All faculty are research-active."
+  mechanics:
+    route: mixed
+    routeNote: "Apply online to the MSc programme; the scholarship is part of admission. A lab PI's reply helps."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check the admissions portal."
+    intake: "Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: high
+    note: "High — small, lab-driven programmes. Email PIs such as Prof. Dzmitry Tsetserukou (Intelligent Space Robotics Lab)."
+    labs:
+      - name: "Intelligent Space Robotics Lab — Prof. Dzmitry Tsetserukou"
+        url: "https://www.skoltech.ru/en/laboratories/intelligent-space-robotics-laboratory"
+  competition: moderate
+  hiddenGem: false
+  tags: [thesis-ms, professor-helpful]
+  notes: "Scholarship from RUB 40,000/month + tuition covered. English-taught, small cohort."
+  links:
+    official: "https://www.skoltech.ru/en/admissions/"
+  verifiedOn: "2026-12-16"
+
+- id: tohoku-space-robotics
+  name: "Tohoku University MSc — Robotics / Aerospace (Space Robotics Lab)"
+  host: "Tohoku University — Dept. of Robotics / Aerospace Engineering"
+  funder: "MEXT University Recommendation or lab funding"
+  countries: [JP]
+  fields: [robotics, space, automation]
+  programmeType: research
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+    stipend:
+      amount: 144000
+      currency: JPY
+      period: month
+      note: "via MEXT University Recommendation"
+    summary: "MEXT uni-rec full funding (≈ ¥144,000/month + tuition + flights), or research-student route + lab RA"
+  durationMonths: 24
+  durationNote: "2-year master's"
+  deadline:
+    kind: window
+    label: "MEXT uni-rec windows Dec 2026 – Feb 2027 (per graduate school)"
+    confidence: reported
+    note: "Lab-dependent; confirm with Prof. Yoshida's lab."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "Japanese labs expect pre-contact; MEXT nomination runs through the graduate school."
+  mechanics:
+    route: professor_dependent
+    routeNote: "Email Prof. Kazuya Yoshida's Space Robotics Lab first; the lab/graduate school then nominates you for MEXT."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "Check the graduate school's application fee."
+    intake: "Oct 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: high
+    note: "Very high — Space Robotics Lab (Prof. Kazuya Yoshida) is the flagship space-robotics lab in Japan. Cold-email leverage is the route."
+    labs:
+      - name: "Space Robotics Lab — Prof. Kazuya Yoshida"
+        url: "https://astro2.mech.tohoku.ac.jp/"
+      - name: "Dept. of Robotics"
+        url: "https://www.eng.tohoku.ac.jp/english/academics/studies/graduate/rb.html"
+      - name: "Dept. of Aerospace Engineering"
+        url: "https://www.eng.tohoku.ac.jp/english/academics/studies/graduate/ae.html"
+  competition: moderate
+  hiddenGem: false
+  tags: [professor-helpful, thesis-ms, space, japan]
+  notes: "Email the lab with a one-page research memo. Verified lab page: astro2.mech.tohoku.ac.jp."
+  links:
+    official: "https://astro2.mech.tohoku.ac.jp/"
+  verifiedOn: "2026-12-16"
+
+- id: hk-mphil-pgs
+  name: "Hong Kong MPhil + Postgraduate Studentship (PGS)"
+  host: "HKUST / CUHK / PolyU / CityU"
+  funder: "Host university (Postgraduate Studentship)"
+  countries: [HK]
+  fields: [robotics, ai, automation, cs]
+  programmeType: research
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      amount: 19000
+      currency: HKD
+      period: month
+      note: "≈ HK$19,000/month for 2 years (studentship covers living costs, incl. accommodation)"
+    summary: "≈ HK$19,000/month studentship for 2 years + tuition waiver"
+  durationMonths: 24
+  durationNote: "2-year research master's (MPhil)"
+  deadline:
+    kind: rolling
+    label: "Rolling rounds (typically Dec–Feb)"
+    confidence: reported
+    note: "Department/lab-driven; ask whether the lab is taking MPhil students and can support a PGS."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: optional
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Bachelor's with strong academic record; English proficiency required. Lab/department-driven."
+  mechanics:
+    route: professor_dependent
+    routeNote: "Email the department/lab first ('are you taking MPhil students and can you support a PGS?'), then apply through the university portal."
+    separateForm: "no"
+    applicationFee:
+      state: paid
+      note: "University application fees apply (roughly HK$180–500 — check each university)."
+    intake: "Sep 2027 or Jan 2028"
+    rounds: rolling
+    mode: on-campus
+  professor:
+    useful: high
+    note: "High — the ask goes to the department/lab. HKUST Robotics Institute is strong."
+  competition: moderate
+  hiddenGem: false
+  tags: [thesis-ms, professor-helpful, hong-kong]
+  notes: "≈ HK$19,000/month for 2 years + tuition waiver; rolling rounds, so email labs early."
+  links:
+    official: "https://fytgs.hkust.edu.hk/admissions/Admissions-to-Hong-Kong-Campus/submitting-an-application/scholarships-and-fees"
+  verifiedOn: "2026-12-16"
+
+- id: khalifa-msc
+  name: "Khalifa University MSc scholarship"
+  host: "Khalifa University (KUCARS robotics centre)"
+  funder: "Khalifa University"
+  countries: [AE]
+  fields: [robotics, space, ai, engineering]
+  programmeType: mixed
+  funderType: university
+  funding:
+    type: tuition_waiver
+    coverage:
+      tuition: full
+    stipend:
+      note: "No stipend for MSc per the official page — verify possible RA top-ups"
+    summary: "Full tuition waiver only for MSc (no stipend per official page); KUCARS robotics centre"
+  durationMonths: 24
+  durationNote: "2-year MSc"
+  deadline:
+    kind: tba
+    label: "Check graduate admissions (rounds)"
+    confidence: tba
+    note: "Round-based admissions; deadline not verified."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: optional
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Low-moderate competition; verify research-assistantship top-ups."
+  mechanics:
+    route: mixed
+    routeNote: "Apply through graduate admissions; emailing KUCARS labs can help with RA top-ups."
+    separateForm: "unknown"
+    applicationFee:
+      state: unknown
+      note: "Check graduate admissions."
+    intake: "Fall 2027"
+    rounds: rolling
+    mode: on-campus
+  professor:
+    useful: medium
+    note: "Medium — KUCARS labs for robotics/space; MSc funding is tuition-only on the official page."
+    labs:
+      - name: "KUCARS — Khalifa University Center for Autonomous Robotic Systems"
+        url: "https://www.ku.ac.ae/kucars"
+  competition: low
+  hiddenGem: true
+  tags: [tuition-waiver, gulf, backup]
+  notes: "Tuition waiver only for MSc (no stipend) — a real low-cost backup, not a living-cost fund."
+  links:
+    official: "https://www.ku.ac.ae/scholarships-postgraduate"
+  verifiedOn: "2026-12-16"
+
+- id: ntu-meng-research
+  name: "NTU MEng (Research) / CCDS scholarship"
+  host: "Nanyang Technological University — College of Computing and Data Science (CCDS)"
+  funder: "NTU / CCDS programme scholarship or research assistantship"
+  countries: [SG]
+  fields: [ai, cs]
+  programmeType: research
+  funderType: university
+  funding:
+    type: unknown
+    coverage:
+      tuition: unknown
+    stipend:
+      note: "CCDS programme scholarship / research assistantship — terms vary by lab"
+    summary: "CCDS programme scholarship / research assistantship (terms vary by lab — confirm in writing)"
+  durationMonths: 24
+  durationNote: "2-year MEng (Research)"
+  deadline:
+    kind: rolling
+    label: "See the NTU CCDS programme page / lab — rolling"
+    confidence: reported
+    note: "Professor-driven; ask your shortlisted CCDS professors about openings."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: optional
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "94-professor CCDS shortlist already prepared. Research proposal + professor fit."
+  mechanics:
+    route: professor_dependent
+    routeNote: "Email shortlisted CCDS professors directly, then apply to the MEng (Research) programme."
+    separateForm: "unknown"
+    applicationFee:
+      state: paid
+      note: "NTU application fee applies — check the portal."
+    intake: "Aug 2027 or Jan 2028"
+    rounds: rolling
+    mode: on-campus
+  professor:
+    useful: high
+    note: "High — 94-professor shortlist ready. Start with Chng Eng Siong (speech), Sabry & Ustiugov (edge AI), Tang Xueyan & Anwitaman Datta (distributed/crash-tolerant systems)."
+  competition: moderate
+  hiddenGem: false
+  tags: [thesis-ms, professor-helpful, singapore]
+  notes: "Existing 94-professor NTU CCDS shortlist. Funding terms vary by lab — confirm in writing."
+  links:
+    official: "https://www.ntu.edu.sg/computing"
+  verifiedOn: "2026-12-16"
+
+- id: cmu-africa
+  name: "CMU-Africa MS in Engineering AI + Mastercard Foundation"
+  host: "Carnegie Mellon University Africa (Kigali)"
+  funder: "Mastercard Foundation Scholars Program"
+  countries: [RW]
+  fields: [ai, engineering, cs]
+  programmeType: taught
+  funderType: foundation
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      housing: "yes"
+      flights: "yes"
+      laptop: "yes"
+    stipend:
+      note: "stipend included (amount not stated); travel included"
+    summary: "Mastercard Foundation Scholars Program: full tuition + housing + stipend + laptop + travel"
+  durationMonths: null
+  durationNote: "Duration not verified — check the programme page"
+  deadline:
+    kind: window
+    label: "Opens Oct; deadline ≈ Jan–Feb (verify)"
+    confidence: reported
+    note: "africa.cmu.edu was unreachable during research — retry."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: unknown
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Africa-focused; far less competition than CMU Pittsburgh."
+  mechanics:
+    route: central
+    routeNote: "Apply to CMU-Africa; Mastercard Foundation Scholars are selected from admitted students."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "Check CMU-Africa's application fee/waiver."
+    intake: "Aug 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: low
+    note: "Low — central selection; Africa-focused cohort."
+  competition: moderate
+  hiddenGem: true
+  tags: [africa-focused, foundation, laptop]
+  notes: "CMU degree in Kigali, fully funded via Mastercard Foundation; site was unreachable at research time."
+  links:
+    official: "https://africa.cmu.edu/"
+  verifiedOn: "2026-12-16"
+- id: ammi
+  name: "AMMI — African Master's of Machine Intelligence"
+  host: "AIMS Rwanda (Kigali)"
+  funder: "AMMI / AIMS network (fully funded for admitted students)"
+  countries: [RW]
+  fields: [ai, cs]
+  programmeType: research
+  funderType: unknown
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      housing: "yes"
+    stipend:
+      note: "stipend included (amount not published)"
+    summary: "Fully funded: tuition + housing + stipend"
+  durationMonths: 12
+  durationNote: "1-year intensive research master's"
+  deadline:
+    kind: tba
+    label: "Typically Nov–Feb for Sep intake (verify)"
+    confidence: tba
+    note: "aimsammi.org was down during research — verify the current window."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Built for African graduates; English-taught; strong industry pipeline."
+  mechanics:
+    route: central
+    routeNote: "Central online application to AMMI."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check the AMMI admissions page."
+    intake: "Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central, cohort-based selection."
+  competition: moderate
+  hiddenGem: true
+  tags: [africa-focused, ai, low-volume]
+  notes: "1-year research master's in Kigali; fully funded. aimsammi.org was unreachable during research — check manually."
+  links:
+    official: "https://aimsammi.org/admission-2/"
+  verifiedOn: "2026-12-16"
+
+- id: aims-ai4science
+  name: "AIMS structured master's / AI for Science"
+  host: "AIMS South Africa and other AIMS centres (Senegal, Rwanda, Ghana, Cameroon)"
+  funder: "AIMS network (fully funded for admitted students)"
+  countries: [ZA, SN, RW, GH]
+  fields: [ai, cs]
+  programmeType: research
+  funderType: unknown
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      housing: "yes"
+    stipend:
+      note: "stipend included (amount not published)"
+    summary: "Fully funded (tuition + housing + stipend)"
+  durationMonths: 12
+  durationNote: "1-year structured master's with a research phase"
+  deadline:
+    kind: tba
+    label: "AIMS SA AI-for-Science closed 4 Nov 2026; other centres have separate windows"
+    confidence: tba
+    note: "Each centre runs its own intake; check the centre you want."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "For African graduates; each centre has its own deadline and language (some centres teach in French)."
+  mechanics:
+    route: central
+    routeNote: "Apply directly to the AIMS centre of your choice."
+    separateForm: "no"
+    applicationFee:
+      state: unknown
+      note: "Check the centre's page."
+    intake: "Sep 2027 (varies by centre)"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central selection per centre."
+  competition: low
+  hiddenGem: true
+  tags: [africa-focused, research, low-volume]
+  notes: "Research-heavy mathematical sciences / AI; centres have separate windows (AIMS SA AI-for-Science closed 4 Nov 2026)."
+  links:
+    official: "https://ai.aims.ac.za/apply"
+  verifiedOn: "2026-12-16"
+
+- id: bologna-action2
+  name: "University of Bologna Action 2 (study grant + fee waiver)"
+  host: "University of Bologna"
+  funder: "University of Bologna"
+  countries: [IT]
+  fields: [automation, space, ai, engineering]
+  programmeType: taught
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      amount: 6500
+      currency: EUR
+      period: year
+      note: "€6,500–11,000/yr depending on ISEE (recent cycles); amount shown is the lower bound"
+    summary: "Full tuition waiver + annual study grant (€6,500–11,000 recent cycles); scored on SAT/GRE"
+  durationMonths: 24
+  durationNote: "2-year master's"
+  deadline:
+    kind: tba
+    label: "Spring 2027 calls (unibo.it)"
+    confidence: tba
+    note: "Calls are published in spring; the pack's original link was broken, so the official grants hub is used."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "SAT/GRE is used for scoring — an unusual route for African applicants. Low-moderate competition."
+  mechanics:
+    route: central
+    routeNote: "Apply via Unibo's study-grant call (Action 2); separate from admission."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "Check Unibo's application fee."
+    intake: "Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central selection."
+  competition: low
+  hiddenGem: true
+  tags: [italy, grant, sat-gre]
+  notes: "Full fee waiver + €6,500–11,000/yr study grant; needs SAT/GRE for scoring. Spring 2027 calls."
+  links:
+    official: "https://www.unibo.it/en/study/study-grants-and-subsidies/scholarships-and-funding-opportunities"
+  verifiedOn: "2026-12-16"
+
+- id: polimi-merit
+  name: "Politecnico di Milano merit scholarship"
+  host: "Politecnico di Milano"
+  funder: "Politecnico di Milano"
+  countries: [IT]
+  fields: [robotics, automation, ai, space, engineering]
+  programmeType: taught
+  funderType: university
+  status: watchlist
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      amount: 10000
+      currency: EUR
+      period: one_off
+      note: "up to €10,000 + fee waiver (64 seats for 2027-28)"
+    summary: "Up to €10,000 + fee waiver (64 seats for 2027-28)"
+  durationMonths: 24
+  durationNote: "2-year master's"
+  deadline:
+    kind: tba
+    label: "2027-28 call closed 15 Dec 2026; next call ≈ Nov–Dec 2027"
+    confidence: tba
+    note: "Closed for the 2027-28 intake. Next realistic intake is 2028-29."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Merit-based, central selection."
+  mechanics:
+    route: central
+    routeNote: "Apply via the PoliMi merit scholarship call (separate from admission)."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "Check PoliMi's application fee."
+    intake: "Sep 2027 (call closed) / Sep 2028"
+    rounds: fixed
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central merit selection."
+  competition: moderate
+  hiddenGem: false
+  tags: [italy, closed-for-2027]
+  notes: "2027-28 call closed 15 Dec 2026 (64 seats). Next call ≈ Nov–Dec 2027 for the 2028-29 intake."
+  links:
+    official: "https://www.polimi.it/"
+  verifiedOn: "2026-12-16"
+
+- id: bea-nigeria
+  name: "Federal Government BEA Scholarship (Nigeria)"
+  host: "Overseas host universities (bilateral: Russia, China, Hungary, Türkiye, Morocco and others)"
+  funder: "Federal Scholarship Board, Nigeria"
+  countries: [RU, CN, HU, TR]
+  fields: [engineering, cs, business]
+  programmeType: mixed
+  funderType: government
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+    stipend:
+      note: "stipend included (amount not stated)"
+    summary: "Tuition + stipend + flights (bilateral award)"
+  durationMonths: 24
+  durationNote: "Varies by host university and programme"
+  deadline:
+    kind: tba
+    label: "Watch scholarship.education.gov.ng; typically late in the year"
+    confidence: tba
+    note: "Announced irregularly — keep documents ready."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: both
+    notes: "Nigerian citizens; undergraduate and postgraduate awards. Low traction."
+  mechanics:
+    route: central
+    routeNote: "Apply through the Federal Scholarship Board portal when the call opens."
+    separateForm: "yes"
+    applicationFee:
+      state: free
+      note: "Government portal — no fee stated."
+    intake: "Varies (2027/28)"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — government bilateral award."
+  competition: low
+  hiddenGem: true
+  tags: [nigeria, government, low-volume]
+  notes: "Low-traction, fully funded Nigerian bilateral award; watch scholarship.education.gov.ng. Moroccan and other destinations are not in the country filter."
+  links:
+    official: "https://scholarship.education.gov.ng/"
+  verifiedOn: "2026-12-16"
+
+- id: tu-delft-effen
+  name: "TU Delft Justus & Louise van Effen Excellence Scholarship"
+  host: "Delft University of Technology (TU Delft)"
+  funder: "TU Delft"
+  countries: [NL]
+  fields: [robotics, automation, engineering, business]
+  programmeType: taught
+  funderType: university
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+    stipend:
+      note: "living-costs contribution (amount not verified)"
+    summary: "Tuition + living-costs contribution for top international MSc students (verify terms)"
+  durationMonths: 24
+  durationNote: "2-year MSc"
+  deadline:
+    kind: tba
+    label: "Check deadline for Sep 2027 (typically Dec–Feb)"
+    confidence: tba
+    note: "Source page returned 403 to automated checks; verify terms and deadline manually."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "Top international MSc applicants; verify terms on the official page."
+  mechanics:
+    route: central
+    routeNote: "Apply to the TU Delft MSc programme; scholarship consideration uses the scholarship form."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "TU Delft application fee may apply — check the page."
+    intake: "Sep 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: low
+    note: "Low-medium — fit emails help, but selection is central."
+  competition: moderate
+  hiddenGem: false
+  tags: [netherlands, living-contribution]
+  notes: "Tuition + living for top international MSc students; deadline typically Dec–Feb (verify)."
+  links:
+    official: "https://www.tudelft.nl/en/education/practical-matters/scholarships"
+  verifiedOn: "2026-12-16"
+
+- id: commonwealth-shared
+  name: "Commonwealth Shared Scholarships"
+  host: "Selected UK universities"
+  funder: "Commonwealth Scholarship Commission (FCDO) + UK universities"
+  countries: [GB]
+  fields: [engineering, cs, business, ai]
+  programmeType: taught
+  funderType: government
+  status: watchlist
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+      researchGrant: "yes"
+    stipend:
+      note: "monthly stipend (covers living costs, incl. accommodation)"
+    summary: "Full tuition + airfare + monthly stipend + thesis grant"
+  durationMonths: 12
+  durationNote: "1-year taught master's"
+  deadline:
+    kind: tba
+    label: "2027-28 round closed ≈ 8 Dec 2026; next cycle Sep–Dec 2027"
+    confidence: tba
+    note: "Timetables vary by university. Closed for the 2027-28 intake."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "yes"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: not_required
+    ageCapYears: null
+    language: english
+    notes: "For citizens of eligible low/lower-middle-income Commonwealth countries (Nigeria included). Development-related subjects."
+  mechanics:
+    route: central
+    routeNote: "Apply to the listed UK university course and through the CSC application in the same cycle."
+    separateForm: "yes"
+    applicationFee:
+      state: unknown
+      note: "Check the university's application fee."
+    intake: "Sep 2027"
+    rounds: fixed
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not needed — central selection."
+  competition: moderate
+  hiddenGem: false
+  tags: [commonwealth, developing-countries, uk, closed-for-2027]
+  notes: "Fully funded (tuition, airfare, stipend, thesis grant). 2027-28 round already closed ≈ 8 Dec 2026; next cycle Sep–Dec 2027."
+  links:
+    official: "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/"
+  verifiedOn: "2026-12-16"
+
+- id: chevening
+  name: "Chevening Scholarships (UK) — future target"
+  host: "UK universities"
+  funder: "UK Government (FCDO)"
+  countries: [GB]
+  fields: [any]
+  programmeType: taught
+  funderType: government
+  status: watchlist
+  funding:
+    type: fully_funded
+    coverage:
+      tuition: full
+      flights: "yes"
+    stipend:
+      note: "monthly stipend (covers living costs, incl. accommodation)"
+    summary: "Full tuition + monthly stipend + flights"
+  durationMonths: 12
+  durationNote: "1-year taught master's"
+  deadline:
+    kind: tba
+    label: "Apply Nov 2027 at the earliest (realistically Nov 2028)"
+    confidence: tba
+    note: "Requires 2,800 hours of post-graduation work experience — the internship is ≈ 6 months, so target the 2028/29 cycle."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: required
+    gre: not_required
+    workExperience: required
+    ageCapYears: null
+    language: english
+    notes: "Requires 2,800 hours of post-graduation work experience — apply for the 2028/29 cycle at the earliest."
+  mechanics:
+    route: central
+    routeNote: "Central online Chevening application; no professor contact."
+    separateForm: "yes"
+    applicationFee:
+      state: free
+      note: "No application fee."
+    intake: "Sep 2028 (earliest realistic)"
+    rounds: fixed
+    mode: on-campus
+  professor:
+    useful: not_useful
+    note: "Not useful now — central selection and a work-experience gate."
+  competition: high
+  hiddenGem: false
+  tags: [uk, work-experience, future-target]
+  notes: "Future target: 2,800 hours of post-graduation work experience needed; apply Nov 2027 at the earliest (realistically Nov 2028)."
+  links:
+    official: "https://www.chevening.org/resource-hub/guidance/eligibility/"
+  verifiedOn: "2026-12-16"
+
+- id: ptdf-overseas
+  name: "PTDF Overseas Scholarship Scheme (not overseas for 2027)"
+  host: "Nigerian public universities (2026/27 guidelines)"
+  funder: "Petroleum Technology Development Fund (PTDF)"
+  countries: [NG]
+  fields: [engineering, cs]
+  programmeType: unknown
+  funderType: government
+  status: watchlist
+  funding:
+    type: unknown
+    coverage:
+      tuition: unknown
+    stipend:
+      note: "No overseas award under the 2026/27 guidelines"
+    summary: "2026/27 guidelines fund Nigerian public universities only (no longer overseas)"
+  durationMonths: null
+  durationNote: "Not applicable overseas for 2027"
+  deadline:
+    kind: tba
+    label: "Not applicable for overseas 2027"
+    confidence: tba
+    note: "Do not plan around the overseas PTDF route."
+  eligibility:
+    nigerian: "yes"
+    african: "yes"
+    developingOnly: "no"
+    minGpa: null
+    englishTest: unknown
+    gre: not_required
+    workExperience: unknown
+    ageCapYears: null
+    language: english
+    notes: "2026/27 guidelines restrict awards to Nigerian public universities."
+  mechanics:
+    route: central
+    routeNote: "Domestic route only under current guidelines."
+    separateForm: "unknown"
+    applicationFee:
+      state: unknown
+    intake: "Not applicable for overseas 2027"
+    rounds: window
+    mode: on-campus
+  professor:
+    useful: not_needed
+    note: "Not applicable — not an overseas scheme under current guidelines."
+  competition: unknown
+  hiddenGem: false
+  tags: [nigeria, not-overseas, do-not-plan]
+  notes: "Not an overseas option any more: the 2026/27 guidelines fund Nigerian public universities only. Kept on the watchlist so nobody plans around it."
+  links:
+    official: "https://scholarship.ptdf.gov.ng/"
+  verifiedOn: "2026-12-16"
