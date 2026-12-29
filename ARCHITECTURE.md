@@ -12,7 +12,7 @@ Arachni is a **static-first, zero-running-cost** scholarship radar. There is no 
                                      │
                      Vite build (static assets, no server code)
                                      ▼
-                  Cloudflare Pages  ──►  browser: filters, query summary,
+                  Cloudflare Workers ──►  browser: filters, query summary,
                                          saved searches (localStorage),
                                          .xlsx export (write-excel-file)
 ```
@@ -190,7 +190,7 @@ Saved searches store the filter state, generated name, timestamp and result coun
 ## 6. CI/CD and hosting
 
 - **`.github/workflows/refresh.yml`** — weekly cron (Mondays) + `workflow_dispatch`. `npm ci`, `npm run refresh`, and if `data/scholarships.json` changed, commits it back to `main` (also keeps scheduled workflows enabled past GitHub's 60-day inactivity rule).
-- **Hosting:** Cloudflare Pages free tier connected to the GitHub repo. Cloudflare builds (`npm run build`, output `packages/web/dist`) and deploys on every push to `main`, including the weekly dataset commit. No Cloudflare API tokens in GitHub, no runtime bindings, no Workers, no paid services.
+- **Hosting:** Cloudflare Workers (static assets) free tier via Workers Builds connected to the GitHub repo. Cloudflare builds (`npm run build`, output `packages/web/dist`) and deploys with `npx wrangler deploy` using `wrangler.jsonc` on every push to `main`, including the weekly dataset commit. No Cloudflare API tokens in GitHub, no runtime bindings, no paid services.
 
 ---
 

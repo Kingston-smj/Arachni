@@ -56,5 +56,5 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Cloudflare Pages is connected to this repo, so the dataset commit above
-      # triggers a fresh build and deploy automatically.
+      # Cloudflare Workers Builds is connected to this repo, so the dataset
+      # commit above triggers a fresh build and deploy automatically.

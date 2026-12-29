@@ -95,12 +95,13 @@ Saved searches live only in this browser's `localStorage`; exporting them is how
 
 ## Deploying (maintainers)
 
-Hosted free on **Cloudflare Pages** via Cloudflare's GitHub integration (production branch `main`).
+Hosted free on **Cloudflare Workers** (static assets) via Cloudflare Workers Builds connected to this GitHub repo.
 
 - **Build command:** `npm run build`
-- **Build output directory:** `packages/web/dist`
-- **Root directory:** repository root
-- **Node version:** set the `NODE_VERSION` environment variable to `24` (or `22`) in Pages build settings if needed
+- **Deploy command:** `npx wrangler deploy` (default)
+- **Static assets directory:** `packages/web/dist` (configured in `wrangler.jsonc`)
+- **Worker name:** `arachni-web` (configured in `wrangler.jsonc`, must match the Worker in Cloudflare)
+- **Node version:** detected as Node 24; `NODE_VERSION` can be set in build settings if needed
 
 Every push to `main` triggers Cloudflare to build and deploy automatically; no Cloudflare API tokens or GitHub repository secrets are required.
 
