@@ -6,6 +6,7 @@ import {
 } from '@arachni/schema';
 import { autoCheckTone, formatTimestamp } from '../display';
 import { Modal } from './Modal';
+import { ExternalIcon } from './Icons';
 
 interface Props {
   dataset: Dataset;
@@ -23,9 +24,9 @@ function SourceRow({ s }: { s: SourceHealth }) {
       <div className="src-main">
         <div className="src-title">
           <strong>{s.programmeName}</strong>
-          <span className={`pill ${autoCheckTone(s.status)}`}>{SOURCE_STATUS_LABELS[s.status]}</span>
+          <span className={`tag ${autoCheckTone(s.status)}`}>{SOURCE_STATUS_LABELS[s.status]}</span>
           {s.httpStatus !== null && <span className="src-http">HTTP {s.httpStatus}</span>}
-          {s.deadlineDrift && <span className="pill pill-amber">Deadline drift — needs review</span>}
+          {s.deadlineDrift && <span className="tag tag--caution">Deadline drift — needs review</span>}
         </div>
         <p className="src-note">{s.notes}</p>
         {s.signals?.evidence && (
@@ -45,11 +46,11 @@ function SourceRow({ s }: { s: SourceHealth }) {
       </div>
       <div className="src-actions">
         <a className="btn btn-small" href={s.url} target="_blank" rel="noopener noreferrer">
-          {NEEDS_MANUAL_ATTENTION.includes(s.status) ? 'Open page ↗' : 'Open source ↗'}
+          {NEEDS_MANUAL_ATTENTION.includes(s.status) ? 'Open page' : 'Open source'} <ExternalIcon />
         </a>
         {s.fallbackUrl && (
-          <a className="btn btn-small btn-amber" href={s.fallbackUrl} target="_blank" rel="noopener noreferrer">
-            Alternative page ↗
+          <a className="btn btn-small btn-caution" href={s.fallbackUrl} target="_blank" rel="noopener noreferrer">
+            Alternative page <ExternalIcon />
           </a>
         )}
       </div>
@@ -126,14 +127,14 @@ export function HealthPanel({ dataset, onClose, onShowInResults }: Props) {
                 <div className="src-main">
                   <div className="src-title">
                     <strong>{s.programmeName}</strong>
-                    <span className={`pill ${autoCheckTone(s.status)}`}>{SOURCE_STATUS_LABELS[s.status]}</span>
+                    <span className={`tag ${autoCheckTone(s.status)}`}>{SOURCE_STATUS_LABELS[s.status]}</span>
                     {s.httpStatus !== null && <span className="src-http">HTTP {s.httpStatus}</span>}
                   </div>
                   <p className="src-note">{s.notes}</p>
                 </div>
                 <div className="src-actions">
                   <a className="btn btn-small btn-ghost" href={manualLink(s)} target="_blank" rel="noopener noreferrer">
-                    Open page ↗
+                    Open page <ExternalIcon />
                   </a>
                 </div>
               </li>

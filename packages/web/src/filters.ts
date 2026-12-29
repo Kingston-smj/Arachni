@@ -310,7 +310,7 @@ export interface QuerySummary {
   shown: number;
   routes: { route: Route; count: number }[];
   fees: { state: FeeState; count: number }[];
-  nearestDeadline: { name: string; date: string; days: number } | null;
+  nearestDeadline: { id: string; name: string; date: string; days: number } | null;
 }
 
 /**
@@ -333,7 +333,7 @@ export function summariseQuery(results: Programme[], total: number, now: Date): 
     if (p.deadline.closes) {
       const d = daysUntil(p.deadline.closes, now);
       if (d >= 0 && (!nearest || d < nearest.days)) {
-        nearest = { name: p.name, date: p.deadline.closes, days: d };
+        nearest = { id: p.id, name: p.name, date: p.deadline.closes, days: d };
       }
     }
   }

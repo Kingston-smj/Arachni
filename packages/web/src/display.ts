@@ -26,35 +26,31 @@ export function deadlineInfo(p: Programme, now: Date): DeadlineInfo {
   return { tone: 'open', days, text };
 }
 
+/** Status tone class for a funding type (used sparingly, alongside a text label). */
 export function fundingTone(type: FundingType): string {
   switch (type) {
     case 'fully_funded':
-      return 'pill-green';
     case 'tuition_waiver':
-      return 'pill-teal';
+      return 'tag--positive';
     case 'partial':
-      return 'pill-amber';
-    case 'stipend_only':
-      return 'pill-blue';
+      return 'tag--caution';
     default:
-      return 'pill-grey';
+      return '';
   }
 }
 
+/** Status tone class for an auto-check status. Anything needing a human is caution, not decoration. */
 export function autoCheckTone(status: SourceStatus): string {
   switch (status) {
     case 'ok':
-      return 'pill-green';
-    case 'manual':
-      return 'pill-teal';
+      return 'tag--positive';
     case 'blocked':
     case 'broken':
-      return 'pill-amber';
     case 'error':
     case 'skipped':
-      return 'pill-red';
+      return 'tag--caution';
     default:
-      return 'pill-grey';
+      return '';
   }
 }
 
