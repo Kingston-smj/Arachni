@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Arachni — v1 Logo Concepts</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      width: 1600px;
+      background: #F2F7FB;
+      color: #102A4C;
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 42px 48px 48px;
+    }
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    h1 { margin: 0 0 6px; font-size: 36px; letter-spacing: -0.035em; font-weight: 800; }
+    p { margin: 0; font-size: 17px; color: #526B89; }
+    .palette { display: flex; gap: 10px; align-items: center; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #102A4C22; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #D9E8F4;
+      border-radius: 22px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 10px 30px rgba(16, 42, 76, 0.07);
+    }
+    .card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid #D9E8F4;
+    }
+    .meta { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 4px 0; }
+    .name { font-size: 19px; font-weight: 750; letter-spacing: -0.015em; }
+    .tag { font-size: 14px; font-weight: 600; color: #1B86BE; }
+    .file { padding: 3px 4px 0; font-size: 13px; color: #7188A3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media print { body { background: #fff; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Arachni — v1 Logo Concepts</h1>
+      <p>Three top-down marks: circular web · spider facing south · “A” on abdomen · open book between its front legs</p>
+    </div>
+    <div class="palette" aria-label="Palette: navy, sky blue, white">
+      <span class="swatch" style="background:#102A4C"></span>
+      <span class="swatch" style="background:#3FB8EE"></span>
+      <span class="swatch" style="background:#FFFFFF"></span>
+    </div>
+  </header>
+  <main class="grid">
+    <article class="card">
+      <img src="v1-a-flat-badge.svg" alt="v1 A — flat badge">
+      <div class="meta"><span class="name">v1 · A — Flat Badge</span><span class="tag">App icon / default</span></div>
+      <div class="file">v1-a-flat-badge.svg / .png</div>
+    </article>
+    <article class="card">
+      <img src="v1-b-academic-crest.svg" alt="v1 B — academic crest">
+      <div class="meta"><span class="name">v1 · B — Academic Crest</span><span class="tag">Scholarly / seal</span></div>
+      <div class="file">v1-b-academic-crest.svg / .png</div>
+    </article>
+    <article class="card">
+      <img src="v1-c-mono-app-icon.svg" alt="v1 C — dark monoline icon">
+      <div class="meta"><span class="name">v1 · C — Dark App Icon</span><span class="tag">Dark mode / bold</span></div>
+      <div class="file">v1-c-mono-app-icon.svg / .png</div>
+    </article>
+  </main>
+</body>
+</html>
