@@ -201,7 +201,7 @@ Saved searches store the filter state, generated name, timestamp and result coun
 - **Curated + signals** rather than auto-overwrite: scrapers are brittle and can misread pages; humans own facts, machines provide evidence and flag drift.
 - **Fail-closed robots** and honest failure states; we do not fight bot protection. Some sources will always be manual — the product treats that as a first-class state, not an error to hide.
 - **No backend / no accounts** in v1. Saved searches are local; Excel export is the portability mechanism.
-- **Master's-only, Nigeria-eligible, engineering + business focus** for v1. PhD records are not included.
+- **Master's-only, Nigeria-eligible, engineering/technology focus** for v1. PhD records are not included.
 - **Deliberately future** (not built): shareable filter URLs, `.ics` deadline export, email/Telegram digests, per-country/field SEO pages, and any form of application intermediation.
 
 ---

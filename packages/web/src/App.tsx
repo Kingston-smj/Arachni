@@ -216,8 +216,8 @@ export default function App() {
             Fully funded master’s programmes, <em>with the route and the fee spelled out.</em>
           </h1>
           <p className="hero-sub">
-            Hand-checked awards in robotics, AI, automation, space exploration and business management — each showing how you apply, what it
-            costs, whether a professor helps, and how fresh the official page is. No account, no tracking, no cost.
+            Hand-checked funded master’s opportunities across engineering, technology, computing and related fields — each showing how you
+            apply, what it costs, whether a professor helps, and how fresh the official page is. No account, no tracking, no cost.
           </p>
           <div className="hero-stats">
             <span>

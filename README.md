@@ -10,7 +10,7 @@ Arachni is a static, read-only opportunity finder. It combines a hand-checked da
 
 ## What you get
 
-- **33 curated opportunities** in robotics, AI, automation, space exploration, engineering and business management — all open to or realistically usable by Nigeria-eligible academics.
+- **33 curated opportunities** across engineering, technology, computing and related fields — all open to or realistically usable by Nigeria-eligible academics.
 - **Rich filters**: country, field, funding type, eight coverage checks (tuition, stipend, housing, flights, insurance, research grant, laptop, stipend minimum in approximate USD/month), funder type, research vs taught, length, deadline window, eligibility (Nigerian, developing-country, no GRE, flexible English test, no work experience, your age and GPA, language of instruction), route, application fee, intake mode, rolling vs fixed rounds, professor-leverage, hidden gems, and auto-check status.
 - **A plain-language response to every query** — not just a list. A summary strip breaks down how the matching programmes are applied to (central portal vs professor/lab dependent vs institution nomination vs mixed) and what applying costs (free / paid / varies / not verified).
 - **Honest auto-check reporting.** When a site blocks automated access, times out, or refuses robots, Arachni says so, tells you how many sources are affected, and gives you a working link to open the page manually. It never pretends a blocked page was checked.
@@ -130,7 +130,7 @@ Arachni/
 
 ## Scope, limits and non-goals
 
-- **v1 covers master's programmes only**, engineering/technology-focused plus business management, and aims at Nigeria-eligible applicants. PhD opportunities are out of scope for now.
+- **v1 covers master's programmes only**, engineering/technology-focused (including computing and related applied fields), and aims at Nigeria-eligible applicants. PhD opportunities are out of scope for now.
 - Stipend conversions to USD/month are rough approximations (fixed reference table, date shown in the UI and export) — the currency and amount as stated always win.
 - Deadlines and eligibility change; the dataset is a snapshot plus weekly signals, not a guarantee. "Verified on" dates tell you how fresh each curated record is.
 - Some sources will be permanently manual-only because they refuse automated checks — the page tells you which ones and links you straight there.
