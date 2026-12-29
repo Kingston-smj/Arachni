@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FEE_LABELS, NEEDS_MANUAL_ATTENTION, ROUTE_LABELS } from '@arachni/schema';
+import { NEEDS_MANUAL_ATTENTION } from '@arachni/schema';
 import { dataset } from './data';
 import {
   DEFAULT_FILTERS,
   SORT_OPTIONS,
   activeFilterCount,
-  describeSearch,
   filterProgrammes,
   sortProgrammes,
   summariseQuery,
-  toggleInList,
   type FilterState,
   type SortKey,
 } from './filters';
@@ -27,13 +25,16 @@ import {
   type SavedSearch,
 } from './saved-searches';
 import { describeQuery, formatDate, formatTimestamp } from './display';
+import { activeFilterChips } from './active-filter-chips';
+import { useTheme } from './theme';
+import logoLightUrl from './assets/logo.svg';
+import logoDarkUrl from './assets/logo-dark.svg';
 import { FilterSidebar } from './components/FilterSidebar';
 import { ResultCard } from './components/ResultCard';
 import { HealthPanel } from './components/HealthPanel';
 import { SavedSearchesPanel } from './components/SavedSearchesPanel';
 import { Glossary } from './components/Glossary';
-import logoLightUrl from './assets/logo.svg';
-import logoDarkUrl from './assets/logo-dark.svg';
+import { CloseIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from './components/Icons';
 
 interface Toast {
   message: string;
@@ -54,9 +55,11 @@ export default function App() {
   const [exportingSaved, setExportingSaved] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const { preference, setPreference } = useTheme();
 
   const meta = dataset.meta;
   const activeCount = activeFilterCount(filters);
+  const chips = useMemo(() => activeFilterChips(filters), [filters]);
 
   const results = useMemo(
     () => sortProgrammes(filterProgrammes(dataset.programmes, filters, now), sort, now),
@@ -100,6 +103,10 @@ export default function App() {
 
   const scrollToResults = useCallback(() => {
     document.getElementById('results-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const scrollToProgramme = useCallback((id: string) => {
+    document.getElementById(`p-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   const resetFilters = useCallback(() => {
@@ -187,8 +194,6 @@ export default function App() {
   );
 
   const nearest = summary.nearestDeadline;
-  const routeTotal = summary.routes.reduce((a, r) => a + r.count, 0);
-  const feeTotal = summary.fees.reduce((a, f) => a + f.count, 0);
 
   return (
     <div className="app" id="top">
@@ -199,70 +204,118 @@ export default function App() {
             <img className="logo logo-dark" src={logoDarkUrl} alt="" width={36} height={36} />
             <span className="brand-word">Arachni</span>
           </a>
-          <nav className="top-nav" aria-label="Tools">
-            <button type="button" onClick={() => setShowSaved(true)}>
-              Saved searches{saved.length > 0 && <span className="nav-count">{saved.length}</span>}
-            </button>
-            <button type="button" onClick={() => setShowGlossary(true)}>
-              How to read this
-            </button>
-            <button type="button" className="nav-warn" onClick={() => setShowHealth(true)}>
-              Manual-check list <span className="nav-count nav-count-warn">{manualSources.length}</span>
-            </button>
-          </nav>
+          <div className="masthead-tools">
+            <div className="theme-toggle" role="group" aria-label="Colour theme">
+              <button
+                type="button"
+                className={`theme-btn${preference === 'light' ? ' is-active' : ''}`}
+                aria-pressed={preference === 'light'}
+                aria-label="Light theme"
+                title="Light theme"
+                onClick={() => setPreference('light')}
+              >
+                <SunIcon />
+              </button>
+              <button
+                type="button"
+                className={`theme-btn${preference === 'dark' ? ' is-active' : ''}`}
+                aria-pressed={preference === 'dark'}
+                aria-label="Dark theme"
+                title="Dark theme"
+                onClick={() => setPreference('dark')}
+              >
+                <MoonIcon />
+              </button>
+              <button
+                type="button"
+                className={`theme-btn${preference === 'system' ? ' is-active' : ''}`}
+                aria-pressed={preference === 'system'}
+                aria-label="Match system theme"
+                title="Match system theme"
+                onClick={() => setPreference('system')}
+              >
+                <MonitorIcon />
+              </button>
+            </div>
+            <nav className="top-nav" aria-label="Tools">
+              <button type="button" onClick={() => setShowSaved(true)}>
+                Saved searches{saved.length > 0 && <span className="nav-count">{saved.length}</span>}
+              </button>
+              <button type="button" onClick={() => setShowGlossary(true)}>
+                Glossary
+              </button>
+              <button type="button" className={manualSources.length > 0 ? 'nav-warn' : undefined} onClick={() => setShowHealth(true)}>
+                Manual-check list
+                {manualSources.length > 0 && <span className="nav-count nav-count-warn">{manualSources.length}</span>}
+              </button>
+            </nav>
+          </div>
         </div>
       </header>
 
-      <section className="hero">
-        <div className="hero-inner">
-          <p className="eyebrow">Funded master’s radar · 2027 entry · built for Nigerian graduates</p>
+      <section className="page-intro">
+        <div className="page-intro-inner">
           <h1>
-            Fully funded master’s programmes, <em>with the route and the fee spelled out.</em>
+            Fully funded master’s programmes, <em>with the route and fee spelled out.</em>
           </h1>
-          <p className="hero-sub">
-            Hand-checked funded master’s opportunities across engineering, technology, computing and related fields — each showing how you
-            apply, what it costs, whether a professor helps, and how fresh the official page is. No account, no tracking, no cost.
+          <p className="page-intro-sub">
+            Masters awards each showing how you apply, what it
+            costs, whether a professor helps, and how fresh the official page is. 
+            No account, no tracking, no cost.
           </p>
-          <div className="hero-stats">
+          <p className="page-meta">
             <span>
               <strong>{meta.recordCount}</strong> programmes
+            </span>
+            <span aria-hidden className="sep">
+              ·
             </span>
             <span>
               <strong>{activeProgrammes}</strong> active · <strong>{watchlistProgrammes}</strong> watchlist
             </span>
+            <span aria-hidden className="sep">
+              ·
+            </span>
             <span>
               Last auto-check <strong>{formatTimestamp(meta.generatedAt)}</strong>
             </span>
+            <span aria-hidden className="sep">
+              ·
+            </span>
             <span>
-              <strong>{meta.sourcesAutoParsed}</strong> auto-parsed · <strong>{meta.sourcesLinkOk}</strong> link-OK ·{' '}
+              <strong>{meta.sourcesAutoParsed}</strong> auto-parsed · <strong>{meta.sourcesLinkOk}</strong> link OK ·{' '}
               <strong>{meta.sourcesNeedManual}</strong> manual
             </span>
-          </div>
+          </p>
         </div>
       </section>
 
       {manualSources.length > 0 && !bannerDismissed && (
-        <div className="health-banner" role="status">
-          <div className="health-banner-inner">
-            <span className="health-icon" aria-hidden="true">
+        <div className="notice" role="status">
+          <div className="notice-inner">
+            <span className="notice-icon" aria-hidden="true">
               !
             </span>
             <p>
               <strong>
                 {manualSources.length} of {meta.sourceCount} official pages couldn’t be checked automatically this week.
               </strong>{' '}
-              Some sites block automated visitors or were unreachable, and Arachni doesn’t try to get around that. The facts shown are from the
-              curator’s last check ({latestVerified}) — <strong>open those pages yourself before you apply.</strong>
+              Facts are from the curator’s last check ({latestVerified}) — open those pages yourself before you apply.
             </p>
-            <div className="health-actions">
-              <button type="button" className="btn btn-small btn-amber" onClick={() => setShowHealth(true)}>
-                See the list &amp; open manually
+            <div className="notice-actions">
+              <button type="button" className="btn btn-small" onClick={() => setShowHealth(true)}>
+                See list
               </button>
               <button type="button" className="btn btn-small btn-ghost" onClick={showManualInResults}>
-                Show them in results
+                Show in results
               </button>
-              <button type="button" className="icon-btn icon-btn-light" onClick={() => setBannerDismissed(true)} aria-label="Dismiss notice">
-                ✕
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setBannerDismissed(true)}
+                aria-label="Dismiss notice"
+              >
+                <CloseIcon />
               </button>
             </div>
           </div>
@@ -285,7 +338,7 @@ export default function App() {
           <div className="search-row">
             <div className="search-box">
               <span className="search-icon" aria-hidden="true">
-                ⌕
+                <SearchIcon />
               </span>
               <input
                 type="search"
@@ -305,120 +358,87 @@ export default function App() {
             </button>
           </div>
 
-          <section className="answer" aria-live="polite" aria-label="Query summary">
-            <div className="answer-head">
+          <section className="results-bar" aria-label="Results summary and controls">
+            <div className="results-head">
               <div>
-                <p className="eyebrow">Response to your query</p>
-                <h2>
+                <h2 className="results-title" aria-live="polite">
                   {summary.shown === 0
                     ? 'No programmes match'
-                    : `${summary.shown} ${summary.shown === 1 ? 'programme matches' : 'programmes match'}`}
-                  {activeCount > 0 && <span className="answer-active"> · {activeCount} {activeCount === 1 ? 'filter' : 'filters'} on</span>}
+                    : `${summary.shown} ${summary.shown === 1 ? 'programme' : 'programmes'}`}
                 </h2>
-                <p className="answer-sub">{describeQuery(filters, summary.shown, summary.total)}</p>
+                <p className="results-query">{describeQuery(filters, summary.shown, summary.total)}</p>
               </div>
               {nearest && (
-                <div className="answer-next">
-                  <span className="eyebrow">Nearest open deadline</span>
-                  <strong>
-                    {formatDate(nearest.date)} · {nearest.days === 0 ? 'today' : nearest.days === 1 ? 'tomorrow' : `in ${nearest.days} days`}
-                  </strong>
-                  <span className="answer-next-name">{nearest.name}</span>
-                </div>
+                <button
+                  type="button"
+                  className="nearest"
+                  onClick={() => scrollToProgramme(nearest.id)}
+                  title={`Jump to ${nearest.name}`}
+                >
+                  <span className="nearest-label">Nearest deadline</span>
+                  <span className="nearest-value">
+                    {formatDate(nearest.date)} ·{' '}
+                    {nearest.days === 0 ? 'today' : nearest.days === 1 ? 'tomorrow' : `in ${nearest.days} days`}
+                  </span>
+                  <span className="nearest-name">{nearest.name}</span>
+                </button>
               )}
             </div>
 
-            <div className="answer-grid">
-              <div className="answer-block">
-                <h3>
-                  How to apply <span className="answer-block-note">application route</span>
-                </h3>
-                <div className="answer-chips" role="group" aria-label="Route breakdown — click to filter">
-                  {summary.routes.map(({ route, count }) => {
-                    const on = filters.routes.includes(route);
-                    return (
-                      <button
-                        key={route}
-                        type="button"
-                        className={`stat-chip route-chip route-${route}${on ? ' is-on' : ''}${count === 0 && !on ? ' is-zero' : ''}`}
-                        aria-pressed={on}
-                        title={`${ROUTE_LABELS[route]} — click to ${on ? 'remove' : 'add'} this filter`}
-                        onClick={() => patchFilters({ routes: toggleInList(filters.routes, route) })}
-                      >
-                        <span className="stat-k">{ROUTE_LABELS[route]}</span>
-                        <span className="stat-v">{count}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="answer-sentence">
-                  {routeTotal === 0
-                    ? 'No matching programmes yet.'
-                    : `Of these, ${summary.routes
-                        .filter((r) => r.count > 0)
-                        .map((r) => `${r.count} ${r.count === 1 ? 'goes' : 'go'} through ${ROUTE_LABELS[r.route].toLowerCase()}`)
-                        .join('; ')}.`}
-                </p>
+            {chips.length > 0 && (
+              <div className="active-filters" aria-label="Active filters">
+                {chips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    className="filter-chip"
+                    onClick={() => patchFilters(chip.patch)}
+                    aria-label={`Remove filter: ${chip.label}`}
+                  >
+                    {chip.label}
+                    <CloseIcon />
+                  </button>
+                ))}
+                <button type="button" className="clear-filters" onClick={resetFilters}>
+                  Clear all
+                </button>
               </div>
-              <div className="answer-block">
-                <h3>
-                  Application fee <span className="answer-block-note">what it costs to apply</span>
-                </h3>
-                <div className="answer-chips" role="group" aria-label="Application fee breakdown — click to filter">
-                  {summary.fees.map(({ state, count }) => {
-                    const on = filters.fee === state;
-                    return (
-                      <button
-                        key={state}
-                        type="button"
-                        className={`stat-chip fee-chip fee-${state}${on ? ' is-on' : ''}${count === 0 && !on ? ' is-zero' : ''}`}
-                        aria-pressed={on}
-                        title={`${FEE_LABELS[state]} — click to ${on ? 'remove' : 'add'} this filter`}
-                        onClick={() => patchFilters({ fee: on ? '' : state })}
-                      >
-                        <span className="stat-k">{FEE_LABELS[state]}</span>
-                        <span className="stat-v">{count}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="answer-sentence">
-                  {feeTotal === 0
-                    ? 'No matching programmes yet.'
-                    : summary.fees
-                        .filter((f) => f.count > 0)
-                        .map((f) => `${f.count} ${FEE_LABELS[f.state].toLowerCase()}`)
-                        .join(' · ') + '.'}
-                </p>
+            )}
+
+            <div className="results-actions">
+              <label className="sort-row">
+                <span>Sort</span>
+                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+                  {SORT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label.replace(/^Sort: /, '')}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="toolbar-actions">
+                <button type="button" className="btn btn-small" onClick={() => saveCurrent()} disabled={results.length === 0}>
+                  Save search
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-small"
+                  onClick={exportCurrent}
+                  disabled={results.length === 0 || exportingCurrent}
+                >
+                  {exportingCurrent ? 'Building .xlsx…' : 'Export .xlsx'}
+                </button>
               </div>
             </div>
           </section>
 
-          <div className="toolbar">
-            <label className="sort-row">
-              <span>Sort</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label.replace(/^Sort: /, '')}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="toolbar-actions">
-              <button type="button" className="btn btn-small" onClick={() => saveCurrent()} disabled={results.length === 0}>
-                ＋ Save search
-              </button>
-              <button type="button" className="btn btn-small btn-primary" onClick={exportCurrent} disabled={results.length === 0 || exportingCurrent}>
-                {exportingCurrent ? 'Building .xlsx…' : `Export results (.xlsx)`}
-              </button>
-            </div>
-          </div>
-
           {results.length === 0 ? (
             <div className="empty">
               <h3>Nothing matches all of those filters.</h3>
-              <p>Try widening the deadline window, clearing the search box, or resetting the filters. Some programmes closed for 2027 and sit on the watchlist.</p>
+              <p>
+                Try widening the deadline window, clearing the search box, or resetting the filters. Some programmes closed for 2027 and sit on
+                the watchlist.
+              </p>
               <div className="link-row">
                 <button type="button" className="btn" onClick={resetFilters}>
                   Reset all filters
@@ -442,30 +462,18 @@ export default function App() {
 
           <footer className="page-foot">
             <div>
-              <h3>How to read this page</h3>
               <p>
-                <strong>Hidden gem · low-traction</strong> means the curator thinks fewer or less obvious applicants compete for it — a realistic
-                shot, though never a guaranteed one. <strong>Professor contact</strong> says whether emailing a professor is part of the route
-                (high), helps a little (medium/low), or is not needed because a central panel decides. <strong>Target labs</strong> are the specific
-                groups worth emailing.
-              </p>
-              <p>
-                Auto-check status is a freshness signal, not a promise: parsed pages show the evidence Arachni read, and any mismatch with the
-                curated deadline is flagged for review instead of silently overwriting it. {meta.sourcesNeedManual} pages could not be checked
-                automatically this cycle and are listed with manual links in the manual-check list.
+                <strong>Curated by hand, checked weekly in the open.</strong> Arachni is a signpost, not an intermediary: always apply through
+                the official page. No affiliate links, no paid placements.
               </p>
             </div>
             <div className="foot-meta">
               <p>
                 Dataset refreshed {formatTimestamp(meta.generatedAt)} · schema v{meta.schemaVersion} · FX rates as of {meta.fxAsOf}.
               </p>
-              <p>
-                Curated by hand, checked weekly in the open. Arachni is a signpost, not an intermediary: always apply through the official page.
-                No affiliate links, no paid placements.
-              </p>
               <div className="link-row">
                 <button type="button" className="btn btn-small btn-ghost" onClick={() => setShowGlossary(true)}>
-                  Open the full glossary
+                  Open glossary
                 </button>
                 <button type="button" className="btn btn-small btn-ghost" onClick={() => setShowHealth(true)}>
                   Manual-check list ({manualSources.length})
