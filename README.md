@@ -95,13 +95,14 @@ Saved searches live only in this browser's `localStorage`; exporting them is how
 
 ## Deploying (maintainers)
 
-Hosted free on **Cloudflare Pages** (project `arachni`, production branch `main`).
+Hosted free on **Cloudflare Pages** via Cloudflare's GitHub integration (production branch `main`).
 
 - **Build command:** `npm run build`
 - **Build output directory:** `packages/web/dist`
-- **Node version:** 22+
+- **Root directory:** repository root
+- **Node version:** set the `NODE_VERSION` environment variable to `24` (or `22`) in Pages build settings if needed
 
-A GitHub Actions workflow (`.github/workflows/deploy.yml`) builds, tests and deploys on every push to `main` using `wrangler pages deploy` and the repository secrets `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit permission) and `CLOUDFLARE_ACCOUNT_ID`.
+Every push to `main` triggers Cloudflare to build and deploy automatically; no Cloudflare API tokens or GitHub repository secrets are required.
 
 `.github/workflows/refresh.yml` runs the live auto-check weekly (Mondays, plus manual dispatch) and commits `data/scholarships.json` if anything changed. That weekly commit also keeps scheduled workflows alive under GitHub's 60-day inactivity rule.
 

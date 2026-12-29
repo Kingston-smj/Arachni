@@ -183,15 +183,14 @@ Saved searches store the filter state, generated name, timestamp and result coun
 - `packages/web/test/filters.test.ts` — filter semantics against the real dataset, sorting order, `summariseQuery` always reporting all routes/fees, saved-search sanitisation.
 - `packages/web/test/export.test.ts` — column contract (route/fee/professor/hidden-gem columns present), row counts and labels, workbook sheet names, summary sheet content, sheet-name sanitisation, auto-filter range.
 
-`npm run check` = typecheck all workspaces + all tests. The deploy workflow runs it before deploying.
+`npm run check` = typecheck all workspaces + all tests. The refresh workflow runs it before updating the dataset; run it locally before pushing UI or scraper changes.
 
 ---
 
 ## 6. CI/CD and hosting
 
 - **`.github/workflows/refresh.yml`** — weekly cron (Mondays) + `workflow_dispatch`. `npm ci`, `npm run refresh`, and if `data/scholarships.json` changed, commits it back to `main` (also keeps scheduled workflows enabled past GitHub's 60-day inactivity rule).
-- **`.github/workflows/deploy.yml`** — on push to `main` (and manual dispatch): `npm ci`, `npm run check`, `npm run build`, then `wrangler pages deploy packages/web/dist --project-name=arachni --branch=main` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
-- Hosting: Cloudflare Pages free tier (`arachni.pages.dev`). No runtime bindings, no Workers, no paid services.
+- **Hosting:** Cloudflare Pages free tier connected to the GitHub repo. Cloudflare builds (`npm run build`, output `packages/web/dist`) and deploys on every push to `main`, including the weekly dataset commit. No Cloudflare API tokens in GitHub, no runtime bindings, no Workers, no paid services.
 
 ---
 
