@@ -1,142 +1,146 @@
 # Arachni
 
-**A zero-cost radar for fully funded master's programmes that Nigerians (and other international / developing-country applicants) can actually apply to — with the application route and the application fee in plain sight.**
+**A free radar for fully funded master's programmes open to Nigerian, and other developing-country, applicants — with the application route and the application fee spelled out on every listing.**
 
-Arachni is a static, read-only opportunity finder. It combines a hand-checked dataset of 33 curated master's opportunities with a weekly automated freshness check, then lets you filter, read a plain-language summary of what your query really means, save searches in your browser, and export results to Excel.
+Arachni is a static website: no account, no server, no ads. It holds a hand-checked set of master's opportunities in engineering, computing and related fields (33 programmes in 26 countries at the time of writing, mostly for 2027 entry), re-checks their official pages every week, and lets you filter them, read a plain-language summary of any search, save searches in your browser and export results to Excel.
 
-> **Arachni is not an intermediary and does not help you apply.** It links to official primary sources. Always confirm every fact on the official page before you spend time or money.
+> **Arachni is a signpost, not an intermediary.** Every listing links to the official page, and Arachni plays no part in your application. Confirm every deadline, fee and eligibility rule on that page before you spend time or money.
 
----
+## Using Arachni
 
-## What you get
+### What every programme tells you
 
-- **33 curated opportunities** across engineering, technology, computing and related fields — all open to or realistically usable by Nigeria-eligible academics.
-- **Rich filters**: country, field, funding type, eight coverage checks (tuition, stipend, housing, flights, insurance, research grant, laptop, stipend minimum in approximate USD/month), funder type, research vs taught, length, deadline window, eligibility (Nigerian, developing-country, no GRE, flexible English test, no work experience, your age and GPA, language of instruction), route, application fee, intake mode, rolling vs fixed rounds, professor-leverage and hidden gems.
-- **A plain-language response to every query** — not just a list. A summary strip breaks down how the matching programmes are applied to (central portal vs professor/lab dependent vs institution nomination vs mixed) and what applying costs (free / paid / varies / not verified).
-- **Plain source dates.** Every card shows when its facts were last checked and links straight to the official page.
-- **Saved searches** stored in your browser (`localStorage`), and **Excel `.xlsx` export** of either the current results or several saved searches at once (multi-sheet, with a query summary sheet showing the route and fee breakdown).
-- **Zero running cost.** No backend, no database, no per-request billing: a static site plus a weekly GitHub Actions job that commits updated `data/scholarships.json`.
+- **Funding, itemised.** Tuition, stipend (amount, currency and pay period as stated), housing, flights, insurance, research grant and laptop are each marked yes, partial, no or unknown, so you can see what "fully funded" actually covers.
+- **How you apply.** Each programme is labelled as a central application, a professor-dependent route, an institution nomination or a mix, with a short explanation of what that route means for you.
+- **What applying costs.** The application fee is marked free, paid, varies or unknown, with the amount and currency when they are known.
+- **Professor contact.** Whether emailing a professor helps (high, medium, low, not useful or not needed), why, and, where it matters, the target labs and their links.
+- **Eligibility.** Nigerian eligibility, developing-country rules, minimum GPA, English test, GRE, work experience, age cap and language of instruction, with the fine print from the official page.
+- **Deadlines with a confidence label.** Confirmed, reported or to be announced, so you know which dates are solid.
+- **Freshness.** Every card shows `Facts checked <date> · official source`: the day a person last verified the record against the official page.
+- **Curator's hints.** A hidden-gem flag for less-crowded opportunities, a competition rating, and a watchlist of programmes kept for the next intake (drawn with a dashed outline and shown by default, so nothing is hidden from you).
 
----
+### Filters
 
-## Quick start
+Filters cover country, field, funding type, what is covered (tuition, stipend, housing, flights, insurance, research grant, laptop, and a minimum stipend in approximate USD per month), funder type, research versus taught, programme length, how soon the deadline falls, eligibility (Nigerian, developing-country, no GRE, flexible English test, no work experience, your age, your GPA, language of instruction), application route, application fee, study mode, fixed or rolling rounds, professor leverage and hidden gems.
 
-Requires Node 22 or newer (developed and tested on Node 24, npm 11).
+Filters combine, and each active filter appears as a removable chip above the results, so you always see what is narrowing your list. The results bar counts your matches and describes the search in plain words, and it offers a shortcut to the nearest open deadline. Sort by deadline (soonest first), hidden gems first, stipend (highest first) or name.
+
+A glossary, "How to read Arachni", explains every badge and label, including what a hidden gem is and is not.
+
+### Saved searches and Excel export
+
+- **Save searches.** Name any search and keep it in the Saved searches panel. Searches are stored only in your browser (`localStorage`, up to 40 of them). Saving again under an existing name replaces the old entry.
+- **Export results.** `Export .xlsx` downloads the current results as `arachni-results-YYYY-MM-DD.xlsx`; a slug of your search text is added to the file name when the search box is in use. The `Results` sheet has more than 50 columns per programme, and the `Query summary` sheet records the search, the how-you-apply and application-fee breakdowns, the nearest deadline and the dataset's freshness.
+- **Export saved searches.** Export one or several saved searches at once as `arachni-saved-searches-YYYY-MM-DD.xlsx`, with an overview sheet and one results sheet per search. Sheet names are trimmed to Excel's 31-character limit and de-duplicated.
+
+Exports are built in your browser by [`write-excel-file`](https://www.npmjs.com/package/write-excel-file); nothing is uploaded. Results are recomputed against the current dataset when you export, so counts can differ from when you saved.
+
+### Before you apply
+
+- The `Facts checked` date is real: a person verified the record against the official page on that day. The weekly check looks for dates that have changed and flags them for review, but it never edits the human-verified facts.
+- USD figures are approximations from a fixed exchange-rate table dated 2026-12-01 (the date is shown on the page and in exports). The amount in its own currency is always the authoritative one.
+- Deadlines and eligibility rules change. Treat the dataset as a snapshot plus weekly signals, not a guarantee, and check the official page before acting.
+- There is no tracking: the page loads no analytics and no external fonts.
+
+## Run it locally
+
+The site runs entirely in the browser. You only need a local copy if you want to change the data or work on the code. Requires Node.js 22 or newer (CI uses Node 24).
 
 ```bash
 git clone git@github.com:Kingston-smj/Arachni.git
 cd Arachni
 npm install
 
-npm run dev        # local dev server (Vite) at http://localhost:5173
-npm test           # schema + scrapers + web tests
-npm run typecheck  # TypeScript across all workspaces
-npm run check      # both of the above
+npm run dev        # dev server (Vite) at http://localhost:5173
+npm run build      # static site in packages/web/dist
+npm run preview    # serve the build at http://localhost:4173
 
-npm run build      # build the static site to packages/web/dist
-npm run preview    # serve the production build at http://localhost:4173
+npm test           # schema + scraper + web tests
+npm run typecheck  # TypeScript across all workspaces
+npm run check      # typecheck + tests
 ```
 
-### Refreshing the dataset
+## Refresh the dataset
 
 ```bash
-npm run refresh           # live check of every source (takes ~1–2 minutes)
-npm run refresh:offline   # rebuild data/scholarships.json from the curated layer + last known health, no network
+npm run refresh           # check every official page (about 1–2 minutes)
+npm run refresh:offline   # rebuild data/scholarships.json without touching the network
 ```
 
-Live refresh outcomes vary by which sites are reachable or blocking bots that day. `refresh:offline` keeps the previous health results for sources it cannot check and never invents a success.
+`refresh` validates the data files, checks each source in turn and writes `data/scholarships.json`. `refresh:offline` rebuilds the dataset from the curated facts and the last known check results. Neither command changes the hand-written facts.
 
----
+A GitHub Action (`.github/workflows/refresh.yml`) runs `npm run refresh` every Monday at 04:17 UTC and on manual request, and commits the dataset if anything changed. That commit triggers a rebuild and redeploy of the site. It also keeps the scheduled workflow from being disabled under GitHub's 60-day inactivity rule.
 
-## How the data works
+## Data files
 
-Two human-owned files feed everything:
+| File | What it holds | Who edits it |
+| --- | --- | --- |
+| `data/curated/programmes.yaml` | The hand-verified facts for each programme: funding, deadlines, eligibility, route, fee, professor leverage, lab links and sources. | People only. |
+| `data/sources.yaml` | The official page watched for each programme, and the parser (if any) that reads it. | People, when a source is added or changes. |
+| `data/scholarships.json` | The generated dataset: curated facts plus the latest check results, served to the site. | Nobody. Always regenerate it. |
 
-| File | What it is |
+## Add or edit a programme
+
+1. Add or edit the record in `data/curated/programmes.yaml`. A zod schema validates the file, and `npm run refresh` refuses to run if the record does not match.
+2. Add a matching entry in `data/sources.yaml`. `adapter: link-only` is enough for a page that only needs to stay reachable.
+3. Run `npm run refresh:offline` to validate without the network, then `npm run refresh` for a live check, then `npm run check`.
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the record format, the check statuses and how to write a page parser.
+
+## Weekly check policy
+
+The weekly check is polite on purpose. It would rather report "couldn't verify" than hammer a university server or get around a bot wall.
+
+- **It says who it is.** Every request carries the User-Agent `ArachniBot/0.1 (+https://github.com/Kingston-smj/Arachni; scholarship data freshness checker)`.
+- **It reads `robots.txt` first.** A page is fetched only when `robots.txt` allows it or clearly does not exist. A `robots.txt` that refuses access or cannot be reached means the site is left alone.
+- **It goes slowly.** One page at a time, at least 600 ms apart, with a 20-second timeout per request and a single retry for transient failures.
+- **It does not impersonate a browser or use proxies** to get around bot protection, paywalls, logins or CAPTCHAs, and it sticks to official programme pages rather than aggregators.
+- **It records failures.** When a page cannot be checked, the dataset stores the reason (`blocked`, `broken`, `error` or `skipped`) and the refresh command lists the source so a maintainer can open it by hand. Nothing is invented to fill the gap.
+
+## Deployment (maintainers)
+
+Hosted on Cloudflare Workers (static assets, free tier). Cloudflare Workers Builds is connected to this repository and builds and deploys on every push to `main`, including the weekly dataset commit.
+
+| Setting | Value |
 | --- | --- |
-| `data/curated/programmes.yaml` | Hand-verified facts for each programme (funding, deadlines, eligibility, route, fee, professor-leverage, lab links, sources). **Only a human edits this.** |
-| `data/sources.yaml` | Which official page Arachni watches for each programme, and which parser (if any) reads it. |
-| `data/scholarships.json` | Generated output: curated facts + latest auto-check signals + per-source health. Served to the site. **Do not hand-edit.** |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` (default) |
+| Static assets directory | `packages/web/dist` (from `wrangler.jsonc`) |
+| Worker name | `arachni-web` (from `wrangler.jsonc`) |
+| Node version | Node 24 (override with `NODE_VERSION` in the build settings) |
 
-The weekly auto-check **never overwrites curated facts**. It records *signals* (dates it saw, facts it parsed, a short evidence snippet) and flags a conflict as `deadlineDrift` so a human can fix the curated record. Technical check status stays in the dataset for maintenance; the public UI shows only the plain source-checked date.
+No Cloudflare API token or GitHub secret is needed for deploys, and the deployed site needs no environment variables.
 
-To add or change an opportunity:
+## Project layout
 
-1. Add/edit the record in `data/curated/programmes.yaml` (validated by zod — the refresh command will reject schema errors).
-2. Add a matching entry in `data/sources.yaml` (at minimum `adapter: link-only`).
-3. Run `npm run refresh` (or `npm run refresh:offline` to validate without network), then `npm run check`.
-
----
-
-## Auto-check policy (robots, bots and honesty)
-
-Arachni stays within legal and ethical bounds and avoids acting like a browser or getting around access controls:
-
-- Identifies itself honestly in its `User-Agent`.
-- Checks `robots.txt` first. `2xx` rules are obeyed; `401`/`403` on robots is treated as keep-out; unreachable robots fails closed. Only a clear `404`/`410` means "allowed".
-- Never bypasses bot protection, paywalls, logins or CAPTCHAs, and never uses residential proxies.
-- Prefers official primary pages; does not scrape aggregators that forbid it.
-- When a page cannot be read automatically, records `blocked` / `broken` / `error` / `skipped` and shows an **"Open manually"** link (with an alternative URL where available) instead of guessing.
-
-If you maintain one of these scholarship pages and have concerns, please open an issue.
-
----
-
-## Excel export
-
-Exports use [`write-excel-file`](https://www.npmjs.com/package/write-excel-file) entirely in the browser.
-
-- **Current results** → `arachni-results-YYYY-MM-DD.xlsx` with two sheets: `Results` (one row per programme, ~58 columns including route, route explanation, fee state, fee amount, fee note, eligibility details, professor verdict, target labs, hidden-gem flag) and `Query summary` (route breakdown, fee breakdown, dataset freshness, active filters JSON).
-- **Saved searches** → `arachni-saved-searches-YYYY-MM-DD.xlsx` with a `Saved searches` overview sheet plus one results sheet per selected search, sheet names sanitised to Excel's 31-character limit and de-duplicated.
-
-Saved searches live only in this browser's `localStorage`; exporting them is how you move them between devices.
-
----
-
-## Deploying (maintainers)
-
-Hosted free on **Cloudflare Workers** (static assets) via Cloudflare Workers Builds connected to this GitHub repo.
-
-- **Build command:** `npm run build`
-- **Deploy command:** `npx wrangler deploy` (default)
-- **Static assets directory:** `packages/web/dist` (configured in `wrangler.jsonc`)
-- **Worker name:** `arachni-web` (configured in `wrangler.jsonc`, must match the Worker in Cloudflare)
-- **Node version:** detected as Node 24; `NODE_VERSION` can be set in build settings if needed
-
-Every push to `main` triggers Cloudflare to build and deploy automatically; no Cloudflare API tokens or GitHub repository secrets are required.
-
-`.github/workflows/refresh.yml` runs the live auto-check weekly (Mondays, plus manual dispatch) and commits `data/scholarships.json` if anything changed. That weekly commit also keeps scheduled workflows alive under GitHub's 60-day inactivity rule.
-
-No environment variables or secrets are needed at runtime; the site is fully static.
-
----
-
-## Repository layout
-
-```
+```text
 Arachni/
 ├─ packages/
 │  ├─ schema/      # zod schemas, enums, labels, shared helpers (+ tests)
 │  ├─ scrapers/    # robots-aware fetcher, source adapters, merge + refresh CLI (+ tests)
 │  └─ web/         # Vite + React 19 + TypeScript static frontend (+ tests)
 ├─ data/
-│  ├─ curated/programmes.yaml   # human-verified facts
+│  ├─ curated/programmes.yaml   # hand-verified facts
 │  ├─ sources.yaml              # source registry + adapters
 │  └─ scholarships.json         # generated dataset served by the site
-├─ .github/workflows/           # weekly refresh + Pages deploy
+├─ logos/                       # logo concepts + the script that generates them
+├─ .github/workflows/           # weekly dataset refresh
 ├─ ARCHITECTURE.md              # how the pieces fit together
+├─ wrangler.jsonc               # Cloudflare Workers static-asset config
 └─ LICENSE                      # MIT
 ```
 
----
+## Scope and limits
 
-## Scope, limits and non-goals
+- **Master's only, for now.** The dataset covers engineering, technology and computing-related master's programmes and is built for Nigeria-eligible applicants. PhD opportunities are not included.
+- **Approximate conversions.** Stipend conversions to USD per month use a fixed reference table; the amount in its own currency is always authoritative.
+- **A snapshot, not a guarantee.** Deadlines and eligibility change; the `Facts checked` date tells you how fresh each record is.
+- **Local saved searches.** Saved searches live in one browser; the Excel export is how you move them between devices.
+- **Not built yet:** shareable filter links, calendar (`.ics`) export of deadlines, email or Telegram digests, and per-country or per-field pages.
 
-- **v1 covers master's programmes only**, engineering/technology-focused (including computing and related applied fields), and aims at Nigeria-eligible applicants. PhD opportunities are out of scope for now.
-- Stipend conversions to USD/month are rough approximations (fixed reference table, date shown in the UI and export) — the currency and amount as stated always win.
-- Deadlines and eligibility change; the dataset is a snapshot plus weekly signals, not a guarantee. "Verified on" dates tell you how fresh each curated record is.
-- Some sources will be permanently manual-only because they refuse automated checks — the page tells you which ones and links you straight there.
-- Deliberately **not** built in v1: shareable filter URLs, `.ics` deadline export, email/Telegram digests, and per-country/per-field SEO pages.
+## Feedback
+
+If you maintain one of the scholarship pages Arachni checks and would rather it did not, or if a listing is out of date, please open an issue on GitHub.
 
 ## License
 

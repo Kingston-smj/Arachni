@@ -1,211 +1,263 @@
 # Arachni — Architecture
 
-Arachni is a **static-first, zero-running-cost** scholarship radar. There is no server, no database and no per-request cost: a scheduled GitHub Actions job refreshes a JSON file, commits it, and a static frontend (Vite + React) does all filtering, summarising and Excel export in the visitor's browser.
+Arachni is a static site with no running costs. There is no server, no database and nothing billed per request: a scheduled GitHub Action checks the official pages once a week and commits a JSON file, and a static Vite + React frontend does all filtering, summarising and Excel export in the visitor's browser.
 
 ```text
                      weekly GitHub Action (or npm run refresh)
                                      │
-   data/curated/programmes.yaml ─────┤ curated facts (humans only)
+   data/curated/programmes.yaml ─────┤ curated facts (edited by people only)
    data/sources.yaml ────────────────┤ robots-aware auto-check + adapters
                                      ▼
                          data/scholarships.json  (committed, versioned)
                                      │
                      Vite build (static assets, no server code)
                                      ▼
-                  Cloudflare Workers ──►  browser: filters, query summary,
+                  Cloudflare Workers ──►  browser: filters, sorting,
                                          saved searches (localStorage),
-                                         .xlsx export (write-excel-file)
+                                         .xlsx export (write-excel-file,
+                                         with the route + fee summary)
 ```
 
-Nothing in the auto-check path can rewrite curated facts. Signals and conflicts are stored alongside the curated record; conflicts surface as **"needs review"**.
+Two rules keep the design simple and the data honest:
+
+1. **People own the facts.** The hand-curated records are the source of truth. The weekly check adds evidence next to them, and when a page disagrees with a record it flags the record for review instead of changing it.
+2. **Give up gracefully.** A site that blocks bots, publishes no reachable `robots.txt` or changes its markup is recorded as "could not verify", never guessed.
 
 ---
 
 ## 1. Workspaces
 
-npm workspaces monorepo, TypeScript end-to-end.
+The repository is an npm-workspaces monorepo, TypeScript end to end. Shared compiler settings live in `tsconfig.base.json`, and `npm run check` at the root runs the typecheck and tests of all three packages.
 
 | Package | Responsibility |
 | --- | --- |
-| `@arachni/schema` (`packages/schema`) | zod schemas and inferred types for curated programmes, the generated dataset, the source registry and source health; enum label maps; helpers (`stipendToUsdMonthly`, `daysUntil`, `formatMoney`, `countryLabel`, `countryFlags`). Single source of truth for data shape and display labels. |
-| `@arachni/scrapers` (`packages/scrapers`) | Source registry loader, robots-aware fetcher, adapters, merge step, offline support, CLI (`npm run refresh`). Produces `data/scholarships.json`. |
-| `@arachni/web` (`packages/web`) | Static SPA (Vite 7, React 19, TypeScript). Imports `../../../data/scholarships.json` at build time, validates it with `DatasetSchema`, and ships it as part of the bundle. |
-
-Shared compiler settings live in `tsconfig.base.json`; `npm run check` runs typecheck + tests across all workspaces.
+| `@arachni/schema` (`packages/schema`) | zod schemas and inferred types for curated programmes, the generated dataset, the source registry and source health; enum label maps; helpers (`stipendToUsdMonthly`, `daysUntil`, `formatMoney`, `countryLabel`, `countryFlags`); the dated FX table (`FX_AS_OF`, `USD_PER_UNIT`). The single source of truth for data shape and display labels. |
+| `@arachni/scrapers` (`packages/scrapers`) | Loads the registry and the curated records, checks each source politely, parses signals, merges everything and writes `data/scholarships.json`. Exposed as the `refresh` CLI. |
+| `@arachni/web` (`packages/web`) | Static SPA (Vite 7, React 19, TypeScript). Imports `../../../data/scholarships.json` at build time, validates it against `DatasetSchema` and bundles it into the site. |
 
 ---
 
-## 2. Data layers
+## 2. Data files
 
-### 2.1 Curated layer — `data/curated/programmes.yaml`
+### 2.1 Curated layer: `data/curated/programmes.yaml`
 
-Hand-verified facts for each programme, one YAML list item per record (`id`, `name`, `host`, `funder`, `funderType`, `countries`, `fields`, `funding`, `programmeType`, `durationMonths`, `deadline`, `mechanics`, `eligibility`, `professor`, `hiddenGem`, `competition`, `status`, `links`, `notes`, `tags`, `verifiedOn`).
+One YAML list item per programme, holding the hand-verified facts (`id`, `name`, `host`, `funder`, `funderType`, `countries`, `fields`, `level`, `programmeType`, `funding`, `durationMonths`, `durationNote`, `deadline`, `mechanics`, `eligibility`, `professor`, `competition`, `hiddenGem`, `status`, `tags`, `notes`, `links`, `verifiedOn`).
 
-Conventions worth knowing:
+Conventions to keep in mind when editing:
 
-- `countries` are **where you study** (ISO-3166 alpha-2, arrays for joint programmes, e.g. JEMARO `[FR, IT, PL, JP]`).
-- `fields` may include `any`, meaning a scheme-wide programme that matches every field filter.
-- Coverage flags `housing`, `flights`, `insurance`, `researchGrant`, `laptop` use `yes | partial | no | unknown`; `tuition` uses `full | partial | none | unknown`. A cash stipend is **not** counted as housing unless housing is explicitly covered.
-- Stipends carry the stated `amount`, `currency`, `period` and a `note`; `usdMonthlyApprox` is computed at merge time from a fixed, dated FX table (`FX_AS_OF` in the schema package) so the approximate figure is transparent and reproducible.
-- `status` is `active` or `watchlist` (watchlist = kept for the next cycle but not currently open; hidden behind an "include watchlist" toggle that defaults on, marked visually).
-- `mechanics` holds `route` (`central | professor_dependent | institution_nomination | mixed`), `routeNote`, `separateForm`, `applicationFee` (`free | paid | varies | unknown`, amount/currency, note), `intake`, `rounds` (`fixed | rolling | varies | unknown`) and `mode` (`on_campus | online | hybrid | unknown`).
-- `eligibility` covers Nigerian and African eligibility, developing-country-only rules, minimum GPA (value + scale), English test, GRE, work experience, age cap, language of instruction, free-text notes.
-- `professor` holds `useful` (`not_needed | not_useful | low | medium | high`), `note`, and `labs[]` (`name`, optional `url`, optional `note`) so the user can go straight to a target lab.
-- `links.official` is the primary source; `links.apply` is an optional direct application URL. `verifiedOn` is the human verification date shown on cards. Alternative/fallback URLs for manual opening live on the source registry entry (`fallbackUrl`).
-- Dates are quoted ISO strings (`YYYY-MM-DD`). A `null` closes date means rolling / TBA.
+- `countries` is **where you study** (ISO 3166 alpha-2). Joint programmes list several, e.g. JEMARO: `[FR, IT, PL, JP]`.
+- `fields` may include `any`, for a scheme-wide programme that matches every field filter.
+- `coverage` flags `housing`, `flights`, `insurance`, `researchGrant`, `laptop` use `yes | partial | no | unknown`; `tuition` uses `full | partial | none | unknown`. A cash stipend does **not** count as housing unless housing is explicitly covered.
+- `stipend` carries the stated `amount`, `currency`, `period` and a `note`. `usdMonthlyApprox` is left empty here; the merge step computes it from the fixed, dated FX table so the approximate figure is transparent and reproducible.
+- `status` is `active` or `watchlist`. Watchlist records are kept for the next cycle but are not currently open; the UI shows them by default with a dashed outline, behind an "include watchlist" toggle.
+- `deadline` has `kind` (`fixed | window | rolling | tba`), `opens`, `closes`, a human-readable `label`, `confidence` (`confirmed | reported | tba`) and a `note`. Dates are ISO `YYYY-MM-DD` strings; a `null` `closes` means rolling or not yet announced.
+- `mechanics` holds `route` (`central | professor_dependent | institution_nomination | mixed`) with `routeNote`, `separateForm`, `applicationFee` (`state`: `free | paid | varies | unknown`, plus amount, currency and note), `intake`, `rounds` (`fixed | window | rolling`), `mode` (`on-campus | online | hybrid | unknown`) and a `note`.
+- `eligibility` covers Nigerian and African eligibility, developing-country-only rules, minimum GPA (value and scale), English test, GRE, work experience, age cap, language of instruction and free-text notes.
+- `professor` holds `useful` (`high | medium | low | not_useful | not_needed`), a `note`, and `labs[]` (`name`, optional `url`, optional `note`), so a reader can go straight to a target lab.
+- `links.official` is the primary source and `links.apply` an optional direct application URL. `verifiedOn` is the date a person last checked the record; it is the date shown on cards.
+- `level` is `masters | phd | both` (defaulting to `masters`). The current dataset contains master's records only.
 
-### 2.2 Source registry — `data/sources.yaml`
+### 2.2 Source registry: `data/sources.yaml`
 
-One entry per primary page Arachni watches. Top-level settings: `userAgent`, `requestTimeoutMs`, `minDelayMsBetweenRequests`; then `sources[]` with `id`, `programmeId`, `url`, `adapter`, optional `fallbackUrl`, `note`, `enabled`.
+One entry per official page Arachni watches. Top-level settings are `userAgent`, `requestTimeoutMs` (20 s) and `minDelayMsBetweenRequests` (600 ms in this repository; the schema default is 800 ms). Each source has `id`, `programmeId`, `url`, `adapter`, an optional `fallbackUrl` (an alternative page to open when the main one cannot be checked), `enabled` and `note`.
 
-`refresh` validates the registry before touching the network: duplicate ids, unknown `programmeId`, unknown `adapter`, and curated programmes without any source entry are hard errors.
+`refresh` validates the registry before touching the network. Duplicate ids, a `programmeId` that does not exist, an unknown `adapter`, or a curated programme with no source entry are all hard errors.
 
-### 2.3 Adapters — `packages/scrapers/src/adapters/`
+### 2.3 Dataset: `data/scholarships.json`
 
-Each parsing adapter receives fetched HTML (and a small context object) and returns **signals** — parsed date ranges, simple facts (e.g. `applicationsOpen: false`), and an `evidence` snippet quoted from the page — or throws `ParseError` if the expected text is absent.
+The generated output, shaped as `{ meta, programmes, sources }` and validated against `DatasetSchema` by the schema tests and again when the web app builds. It is committed to git, so every build is deterministic and each weekly run leaves a reviewable diff.
 
-Current parsers:
+`meta` records `generatedAt`, `schemaVersion` (`0.1.0`), `recordCount`, `sourceCount`, `sourcesAutoParsed`, `sourcesLinkOk`, `sourcesNeedManual`, `reviewCount` and `fxAsOf`.
+
+---
+
+## 3. The weekly check (`@arachni/scrapers`)
+
+One run of the refresh pipeline:
+
+```text
+load registry + curated records (zod) → validate cross-references
+→ check each source in turn (or reuse previous results offline)
+→ merge with curated records → write data/scholarships.json
+```
+
+The dataset file is written once, at the very end, so a run that fails on validation or on the network leaves the previous file untouched.
+
+### 3.1 Fetcher and robots policy: `src/fetch.ts`, `src/runner.ts`
+
+Every source goes through the same gate:
+
+1. Fetch `robots.txt` for the source's origin (cached per origin for the run) and decide:
+   - `2xx`: apply its rules to the bot token `ArachniBot`.
+   - `404` / `410`: allowed (no robots file).
+   - `401` / `403`: keep-out (blocked).
+   - Unreachable or `5xx`: fail closed (blocked).
+2. Fetch the page with an honest, identifying `User-Agent`, following redirects, with a 20 s timeout and one polite retry for transient failures.
+3. Read at most 3 MB of HTML, strip `script`/`style`/`noscript`/`template`/`svg`, and hand the page to the adapter.
+
+Requests are made one at a time with `minDelayMsBetweenRequests` between them. There is no browser impersonation, no headless browser, no cookies or logins, no CAPTCHA or bot-protection bypass and no proxies. A site that blocks the checker simply gets recorded as blocked.
+
+Non-2xx responses are classified by `classifyHttp`:
+
+| Response | Status |
+| --- | --- |
+| `2xx` | Continue to the adapter. |
+| `401`, `403`, `407`, `412`, `429`, `451`, `999` | `blocked` |
+| `404`, `410` | `broken` |
+| Anything else (`5xx` and other unusual codes) | `error` |
+
+Network failures, timeouts and unreadable bodies are `error`.
+
+### 3.2 Adapters: `src/adapters/`
+
+An adapter receives the fetched HTML together with a cheerio instance (`$`), the visible page text and the source entry, and returns **signals**: parsed `opens`/`closes` dates, simple `facts` (e.g. `applicationsOpen: false`) and a short `evidence` snippet quoted from the page. If the text it expects is missing, it throws `ParseError`, which the runner turns into a `manual` status.
 
 | Adapter | Programme | What it extracts |
 | --- | --- | --- |
-| `unoosa-pnst` | PNST Fellowship (Kyutech) | Application-open banner and "accepted until" close date. |
-| `kaist-timeline` | KAIST Scholarship | Next "Fall YYYY Entry: opens – closes" range on the graduate admissions timeline. |
-| `acu-qecs` | Queen Elizabeth Commonwealth Scholarships | "Applications open/close" paragraph for the current cycle. |
-| `kth-scholarship` | KTH Scholarship | Opens/closes/results list and nomination statistic. |
-| `skoltech-admissions` | Skoltech | Application period status and next-start year hint (currently closed; check in autumn). |
-| `link-only` | Remaining sources | No parser. The runner only confirms reachability; the UI labels the source as "link OK — read the page to confirm". |
+| `unoosa-pnst` | PNST Fellowship (Kyutech) | Application-open banner and the "accepted until" close date. |
+| `kaist-timeline` | KAIST Scholarship | The next "Fall YYYY entry" open and close dates from the graduate admissions timeline. |
+| `acu-qecs` | Queen Elizabeth Commonwealth Scholarships | The "applications open/close" paragraph for the current cycle. |
+| `kth-scholarship` | KTH Scholarship | Opens, closes and results dates, and the nomination statistic. |
+| `skoltech-admissions` | Skoltech | Application period status and the next-start year hint. |
+| `link-only` | All remaining sources | No parser. The runner only confirms the link is reachable. |
 
-Adapter presence does not guarantee parsing success on any given week: a site may block robots, change markup, or be unreachable. That is recorded honestly as a health status rather than a failure. (In the current snapshot, `pnst` and `qecs` are robots/HTTP-blocked, so only KAIST, KTH and Skoltech actually parse.)
+Each adapter has an HTML fixture in `packages/scrapers/test/fixtures/`, so a parser change can be tested without the network. Shared date parsing in `adapters/dates.ts` handles day-first ("31 January 2027") and month-first formats, including ranges.
 
-Date parsing in `adapters/dates.ts` handles day-first formats (e.g. "31 January 2027"), month-first formats, and ranges.
+Having a parser does not guarantee a result on any given week: the site may block bots, change its markup or be unreachable, and that is recorded as a status rather than treated as a bug. In the dataset generated on 2026-12-30, 3 sources were auto-parsed (`ok`), 19 were reachable without a parser (`manual`) and 11 were blocked. Check `meta` in the dataset for the current tally.
 
-### 2.4 Fetcher and robots policy — `packages/scrapers/src/fetch.ts`
+### 3.3 Source health
 
-- `robots.txt` is fetched and cached per origin with a timeout. Outcomes:
-  - `2xx` → rules applied via `robots-parser`.
-  - `404` / `410` → allowed (no robots file).
-  - `401` / `403` → **keep-out** (blocked).
-  - unreachable / `5xx` → **fail closed** (blocked).
-- Requests use an honest, identifying `User-Agent` (`ArachniBot/0.1 (+https://github.com/Kingston-smj/Arachni; scholarship data freshness checker)`), one request at a time with `minDelayMsBetweenRequests` spacing, 20 s timeout, one polite retry on transient network failure, and a 3 MB HTML cap.
-- No browser impersonation, no headless browser, no cookies/logins, no CAPTCHA/bot-protection bypass, no proxies.
-- Non-2xx responses are classified by `classifyHttp`: `401/403/429` → `blocked`; `404/410` → `broken`; `5xx` → `error` (retryable); network/timeout → `error`.
-- Link-only sources that respond 2xx become `manual`; parsing adapters that respond 2xx but fail to find the expected markup become `manual` with the parser error in the notes (the link is alive, a human should read it).
+Each source produces a `SourceHealth` record in the dataset: `sourceId`, `programmeId`, `programmeName`, `url`, optional `fallbackUrl`, `mode` (`parse | link-only`), `adapter`, `status`, `httpStatus`, `finalUrl`, `linkAlive`, `robotsAllowed`, `checkedAt`, `durationMs`, `notes`, `signals` and `deadlineDrift`.
 
-### 2.5 Source health and statuses — `packages/schema`, `runner.ts`
+| Status | Meaning |
+| --- | --- |
+| `ok` | Fetched, robots allowed, and the adapter found the expected signals. |
+| `manual` | Link reachable, but there is no parser, the parser found nothing (`ParseError`), or it crashed. A person should read the page. |
+| `blocked` | `robots.txt` refused access or was unreachable, or the page answered 401/403/407/412/429/451/999. |
+| `broken` | The page answered 404 or 410. |
+| `error` | Network failure, timeout, unreadable body or an unusual HTTP status. |
+| `skipped` | Offline refresh with no previous result to reuse. (Disabled sources, and sources excluded with `--only=`, produce no record at all.) |
 
-Each `SourceHealth` record in the dataset stores: `sourceId`, `programmeId`, `programmeName`, `url`, optional `fallbackUrl`, `mode` (`parse | link-only`), `adapter`, `status`, `httpStatus`, `finalUrl`, `linkAlive`, `robotsAllowed`, `checkedAt`, `durationMs`, `notes`, `signals`, `deadlineDrift`.
+`NEEDS_MANUAL_ATTENTION = ['blocked', 'broken', 'error', 'skipped']` drives the `sourcesNeedManual` count in `meta` and the to-review list the CLI prints at the end of a run. These statuses are for maintainers; the public UI does not show them (see section 5.3).
 
-| Status | Meaning | UI treatment |
-| --- | --- | --- |
-| `ok` | Fetched, parsed, expected signals found. | Green "auto-checked" + evidence snippet. |
-| `manual` | Link reachable, but no parser or parser found nothing. | Neutral "reachable — read page to confirm". |
-| `blocked` | robots.txt refused, or HTTP 401/403/429. | Amber/red alert + **Open manually** link. |
-| `broken` | HTTP 404/410. | Alert + link to official/alternative page. |
-| `error` | Network failure, timeout, 5xx after retry. | Alert + link. |
-| `skipped` | Disabled, `--only=` excluded, or offline with no previous result. | Alert / "not checked". |
+### 3.4 Merge: `src/merge.ts`
 
-`NEEDS_MANUAL_ATTENTION = ['blocked', 'broken', 'error', 'skipped']` drives the banner count, the health panel list and the `autoCheck: 'needs_manual'` filter.
-
-### 2.6 Merge and offline mode — `merge.ts`, `refresh.ts`
-
-`mergeDataset(curated, checks, { now })` produces the final dataset:
+`mergeDataset(curated, checks, { now })` builds the final dataset:
 
 - Curated facts are copied through untouched.
-- Per programme, `verification` is composed from its sources: best status by rank (`ok < manual < error < broken < blocked < skipped`), `lastChecked`, `linkAlive`, `deadlineDrift`, `sourceIds`.
-- **Deadline drift**: if an `ok` source's parsed `opens`/`closes` disagrees with the curated date, the check and programme are flagged `deadlineDrift` ("needs review") and counted in `meta.reviewCount`; the curated date is **not** overwritten.
-- `meta` holds `generatedAt`, `schemaVersion`, `recordCount`, `sourceCount`, `sourcesAutoParsed`, `sourcesLinkOk`, `sourcesNeedManual`, `reviewCount`, `fxAsOf`.
+- Each programme gets a `verification` object for maintainers: the best status across its sources by rank (`ok` < `manual` < `error` < `broken` < `blocked` < `skipped`), `lastChecked`, `linkAlive`, `deadlineDrift` and the list of `sourceIds`.
+- **Deadline drift:** if an `ok` check parsed an `opens` or `closes` date that differs from the curated one, the check and the programme are flagged `deadlineDrift` and counted in `meta.reviewCount`. The curated date is never overwritten; a person decides which is right.
+- `stipendToUsdMonthly` fills `usdMonthlyApprox` from the fixed FX table (`FX_AS_OF`).
 
-`--offline` reuses the previous `data/scholarships.json` source health entries (preserving known truth) and marks never-checked sources `skipped`. It requires no network and is useful for validating curated/schema edits. Live refresh takes ~1–2 minutes due to polite delays and timeouts.
+### 3.5 Offline mode and the CLI
 
-CLI flags (`packages/scrapers/src/index.ts`): `--offline`, `--only=id1,id2`, `--quiet`. On live refresh the CLI prints the attention list and any drift conflicts.
+`--offline` reuses the previous `data/scholarships.json` health entries for each enabled source and marks a source with no previous entry `skipped`. It needs no network and is the quick way to validate a curated or schema edit. A live refresh takes about one to two minutes because of the polite delay and timeouts.
 
----
-
-## 3. Dataset — `data/scholarships.json`
-
-Shape: `{ meta, programmes, sources }`, validated on both write (merge) and read (web `data.ts` via `DatasetSchema`). Committed to git so the site builds deterministically and the weekly workflow has a durable diff. If a live refresh fails at the network level, the previous health results for unreachable sources are still available via offline rebuild; the dataset file is never left partially written.
+The CLI (`src/index.ts`, run with `tsx`) accepts `--offline`, `--only=id1,id2` (check just those sources) and `--quiet`. After writing the dataset it prints the sources that need manual attention and any deadline drift.
 
 ---
 
-## 4. Frontend — `packages/web`
+## 4. Frontend: `packages/web`
 
-React 19 SPA built by Vite (`base: './'` so it works from any static path). No router and no runtime fetch: the dataset is bundled.
+A React 19 SPA built with Vite, with `base: './'` so the build works from any static path. There is no router and no runtime fetch: the dataset is bundled at build time, and a dataset that fails validation breaks the build instead of rendering broken cards.
 
 ### 4.1 Modules
 
 | File | Role |
 | --- | --- |
-| `src/data.ts` | Imports and validates `data/scholarships.json`; exports typed `dataset`. |
-| `src/filters.ts` | `FilterState`, defaults, sort options, `matchesFilters`, `filterProgrammes`, `sortProgrammes`, `summariseQuery` (route + fee breakdowns, nearest deadline), `describeSearch`, `activeFilterCount`, `toggleInList`, `countBy`. Pure functions, fully unit-tested. |
-| `src/display.ts` | Presentation helpers: deadline tone/text, funding/auto-check tones, field short labels, timestamps. |
-| `src/saved-searches.ts` | `SavedSearch` model, `localStorage` persistence (`arachni.saved-searches.v1`), `sanitizeFilters` for untrusted stored JSON, `makeSavedSearch`, `addSavedSearch` (replaces same name, cap 40). |
-| `src/export-xlsx.ts` | `RESULT_COLUMNS` (~58), `buildResultRows`, `excelSheetName` (31-char sanitise + dedupe), `buildCurrentResultsWorkbook`, `buildSavedSearchesWorkbook`, browser download functions. |
-| `src/App.tsx` | State, derived results/summary/health, layout, modals, toasts. |
-| `src/components/*` | `FilterSidebar`, `ResultCard`, `HealthPanel`, `SavedSearchesPanel`, `Glossary`, `Modal`. |
-| `src/styles.css` | Warm-paper design system, responsive layout, no external fonts or requests. |
+| `src/data.ts` | Imports and validates `data/scholarships.json`; exports the typed `dataset`. |
+| `src/filters.ts` | `FilterState`, defaults, sort options, `matchesFilters`, `filterProgrammes`, `sortProgrammes`, `summariseQuery`, `describeSearch`, `activeFilterCount`, `toggleInList`. Pure functions, fully unit-tested. |
+| `src/display.ts` | Presentation helpers: deadline tone and wording (`deadlineInfo`), funding-type tone, short field labels, the plain-language query sentence (`describeQuery`), date and timestamp formatting. |
+| `src/active-filter-chips.ts` | Builds one removable chip per active filter value, in the order the sidebar presents them. |
+| `src/saved-searches.ts` | `SavedSearch` model, `localStorage` persistence (`arachni.saved-searches.v1`, up to 40), `sanitizeFilters` for untrusted stored JSON, `makeSavedSearch`, `addSavedSearch` (replaces a same-named search). |
+| `src/export-xlsx.ts` | `RESULT_COLUMNS`, `buildResultRows`, `excelSheetName` (31-character sanitise and de-duplicate), the two workbook builders and the browser download functions. |
+| `src/theme.ts` | `useTheme` hook: light, dark or follow-system, stored in `localStorage` under `arachni-theme`. |
+| `src/App.tsx` | State, derived results and summary, layout, modals and the toast. |
+| `src/components/` | `FilterSidebar`, `ResultCard`, `SavedSearchesPanel`, `Glossary`, `Modal`, `Icons`. |
+| `src/styles.css` | The warm-paper design system with a dark theme, responsive layout, no external fonts or requests. |
+| `src/assets/` | `logo.svg` and `logo-dark.svg`. |
+| `public/` | Favicons (light and dark), app icons and `site.webmanifest`. |
+| `index.html` | A small inline script applies the stored theme before first paint so the page does not flash. |
 
-### 4.2 Filtering and the "response to your query"
+### 4.2 Filtering and the query summary
 
-`matchesFilters` is AND across dimensions, OR within list dimensions (except `fields`, where a programme's `any` matches any selected field). Highlights:
+`matchesFilters` is AND across dimensions and OR within list dimensions (except `fields`, where a programme's `any` matches any selected field). The rules that are easy to get wrong:
 
-- Text `q` splits into tokens; every token must appear in the programme's searchable text (name, host, funder, fields, notes, tags, lab names, route/fee notes).
-- Coverage filters treat **partial as covered** for housing/flights/insurance/research grant/laptop, and `tuitionCovered` requires `full` or `partial`; unknown never counts as covered.
-- `stipendMinUsd` compares against approximate USD/month and excludes one-off or non-monthly amounts.
-- `deadlineWithin` looks only at open, dated deadlines (`0..N` days from "now"); `hideExpired` hides dated records whose close date has passed.
-- Age/GPA inputs are applied only when filled in; a programme with no cap passes. Age filters out applicants at or above the cap (`age >= cap`); GPA is entered on a 4.0 scale and each programme's minimum is normalised to 4.0 before comparison.
+- Text `q` is split into tokens, and every token must appear in the programme's searchable text (name, host, funder, fields, notes, tags, lab names, route and fee notes).
+- Coverage filters treat **partial as covered** for housing, flights, insurance, research grant and laptop. `tuitionCovered` requires `full` or `partial`. `unknown` never counts as covered.
+- `stipendMinUsd` compares against the approximate USD per month and excludes one-off or non-monthly amounts.
+- `deadlineWithin` looks only at open, dated deadlines; `hideExpired` hides records whose close date has passed.
+- Age and GPA inputs apply only when filled in. A programme with no cap passes; age filters out applicants at or above the cap; GPA is entered on a 4.0 scale and each programme's minimum is normalised to 4.0 before comparison.
 - `professorHelps` matches `professor.useful` in `low | medium | high`; `hiddenGemOnly` matches the curated flag.
-- `includeWatchlist` defaults to **on** so nothing is hidden by surprise; the card marks watchlist items with a dashed style/pill.
+- `includeWatchlist` defaults to **on**, so nothing is hidden by surprise.
 
-`summariseQuery(results, total, now)` returns `shown`, per-route counts for all four routes, per-fee-state counts for all four fee states (zeros included), and the nearest open deadline. `App` renders this as the **"Response to your query"** strip: headline, query sentence, nearest deadline, clickable route chips and fee chips (clicking toggles the matching filter), plus generated sentences explaining the dominant route and fee profile. Route and fee also appear on every card as callouts and as filter sections. The same breakdown is written into the Excel `Query summary` sheet and the saved-search overview sheet.
+Sorting: deadline (soonest open first, then expired, then undated), hidden gems first, stipend high to low, or name A–Z.
 
-Sorting options: deadline (upcoming soonest first, then expired, then undated/rolling), hidden gems first, stipend high→low, and programme name A–Z.
+`summariseQuery(results, total, now)` returns `shown`, `total`, counts for every route and every fee state (zeros included) and the nearest open deadline. `App` uses `shown` and `nearestDeadline` in the results bar and the rest goes into the Excel `Query summary` sheet. Route and fee are also shown on every card, and they are filter sections in the sidebar.
 
-### 4.3 User-facing freshness in the UI
+### 4.3 What the UI shows about freshness
 
-- Hero stats show curated count, active/watchlist counts and the last-updated timestamp.
-- Technical check state stays in `data/scholarships.json` for maintenance (and the refresh CLI); the public UI does not surface source failures, HTTP codes, robots rules, parser evidence or manual-check queues.
-- Every card's Source block shows only the plain `Facts checked <date> · official source` line plus any human-written deadline note.
-- `Glossary` ("How to read this page") explains hidden gem, professor-contact levels, target labs, routes, fee states, confirmed/reported/TBA deadlines, watchlist, coverage glyphs and USD approximations.
+The UI deliberately shows dates, not check machinery:
 
-### 4.4 Saved searches + export
+- The intro shows the programme count, the active and watchlist counts and the dataset's last-updated time.
+- Every card's source line reads `Facts checked <date> · official source`, using the human `verifiedOn` date.
+- The footer repeats the last-updated time and the FX table date.
 
-Saved searches store the filter state, generated name, timestamp and result count in `localStorage` only (no accounts, no sync, no shareable URLs in v1). `SavedSearchesPanel` lets the user save the current search, select saved searches, load or delete them, and export selected ones. Exported workbooks are built in-browser from current dataset records (results are recomputed against today's data, so counts can change since saving).
+The technical check state (`verification`, `SourceHealth`, HTTP codes, robots decisions, parser evidence and the manual-attention list) stays in the dataset for maintainers and the CLI. It is not rendered.
 
-`write-excel-file/browser` v4 returns a writer whose `.toFile(name)` triggers a download. Auto-filter ranges are passed explicitly (`{ from, to }`) because `autoFilter: true` cannot infer column count when `columns` only supplies widths.
+### 4.4 Saved searches and export
+
+A saved search stores the filter state, a name (generated from the filters unless the user gives one), a timestamp and the result count at the time of saving. Everything lives in `localStorage` only: there are no accounts and no syncing. `SavedSearchesPanel` saves, loads, deletes and exports saved searches.
+
+Workbooks are built in the browser with `write-excel-file/browser`:
+
+- **Current results:** a `Results` sheet (one row per programme, 54 columns covering funding, deadline, eligibility, route, fee, professor leverage, labs and links) and a `Query summary` sheet.
+- **Saved searches:** a `Saved searches` overview sheet and one results sheet per selected search.
+
+Sheet names are sanitised for Excel (31 characters, no `[]:*?/\`, unique). The header row is frozen and auto-filter ranges are passed explicitly (`{ from, to }`), because `autoFilter: true` cannot infer the column count when `columns` only carries widths. Results are recomputed against the current dataset at export time.
+
+### 4.5 Theme
+
+The app follows the system light or dark preference by default and remembers an explicit choice. `index.html` sets `data-theme` on `<html>` before the app loads, `App.tsx` keeps the favicon in step with the theme, and the logo swaps between `logo.svg` and `logo-dark.svg`.
 
 ---
 
 ## 5. Tests and quality gates
 
-- `packages/schema/test/helpers.test.ts` — stipend conversion, date maths, labels/flags.
-- `packages/scrapers/test/adapters.test.ts` (HTML fixtures), `test/merge.test.ts` — adapters, date parsing (incl. day-first), drift detection, merge precedence, offline reuse.
-- `packages/web/test/filters.test.ts` — filter semantics against the real dataset, sorting order, `summariseQuery` always reporting all routes/fees, saved-search sanitisation.
-- `packages/web/test/export.test.ts` — column contract (route/fee/professor/hidden-gem columns present), row counts and labels, workbook sheet names, summary sheet content, sheet-name sanitisation, auto-filter range.
+| Test file | Covers |
+| --- | --- |
+| `packages/schema/test/helpers.test.ts` | Stipend conversion, date arithmetic, labels and flags; validates every curated record in `data/curated/programmes.yaml` and the built `data/scholarships.json` against their schemas. |
+| `packages/scrapers/test/adapters.test.ts` | Each adapter against saved HTML fixtures, including the `ParseError` path. |
+| `packages/scrapers/test/merge.test.ts` | Merge precedence, deadline drift, programmes with no check results, HTTP classification and date parsing. |
+| `packages/web/test/filters.test.ts` | Filter semantics against the real dataset, sorting, `summariseQuery` always reporting every route and fee state, saved-search sanitisation. |
+| `packages/web/test/export.test.ts` | The column contract, row counts and labels, sheet names and the auto-filter range. |
 
-`npm run check` = typecheck all workspaces + all tests. The refresh workflow runs it before updating the dataset; run it locally before pushing UI or scraper changes.
+`npm run check` runs the typecheck and all tests across the workspaces. The refresh workflow runs it before updating the dataset, so run it locally before pushing UI or scraper changes. Because the schema tests read the real data files, a bad curated edit fails the tests before it reaches the site.
 
 ---
 
 ## 6. CI/CD and hosting
 
-- **`.github/workflows/refresh.yml`** — weekly cron (Mondays) + `workflow_dispatch`. `npm ci`, `npm run refresh`, and if `data/scholarships.json` changed, commits it back to `main` (also keeps scheduled workflows enabled past GitHub's 60-day inactivity rule).
-- **Hosting:** Cloudflare Workers (static assets) free tier via Workers Builds connected to the GitHub repo. Cloudflare builds (`npm run build`, output `packages/web/dist`) and deploys with `npx wrangler deploy` using `wrangler.jsonc` on every push to `main`, including the weekly dataset commit. No Cloudflare API tokens in GitHub, no runtime bindings, no paid services.
+**`.github/workflows/refresh.yml`** runs every Monday at 04:17 UTC and on manual dispatch. It installs dependencies with `npm ci` on Node 24, runs `npm run check`, then `npm run refresh`, and commits `data/scholarships.json` to `main` if it changed. The workflow clones the repository with plain `git` instead of `actions/checkout`, because this repository uses the SHA-256 object format, which `actions/checkout` does not support yet. The weekly commit also keeps scheduled workflows from being disabled by GitHub's 60-day inactivity rule.
+
+**Hosting** is Cloudflare Workers serving static assets from the free tier, through Workers Builds connected to the GitHub repository. On every push to `main` (including the weekly dataset commit) Cloudflare runs `npm run build` and deploys `packages/web/dist` with `npx wrangler deploy`, using the settings in `wrangler.jsonc` (Worker name `arachni-web`). No Cloudflare API tokens are stored in GitHub, and there are no runtime bindings or paid services.
 
 ---
 
-## 7. Design decisions and boundaries
+## 7. Design decisions
 
-- **Static-first** beats a live scraper API: zero cost, fast, no outage surface, and the dataset is auditable in git. The trade-off is weekly rather than real-time freshness; every card shows when its facts were last checked.
-- **Curated + signals** rather than auto-overwrite: scrapers are brittle and can misread pages; humans own facts, machines provide evidence and flag drift.
-- **Fail-closed robots** and honest failure states; we do not fight bot protection. Some sources stay manual internally; users only see curated facts with a plain checked date and the official link.
-- **No backend / no accounts** in v1. Saved searches are local; Excel export is the portability mechanism.
-- **Master's-only, Nigeria-eligible, engineering/technology focus** for v1. PhD records are not included.
-- **Deliberately future** (not built): shareable filter URLs, `.ics` deadline export, email/Telegram digests, per-country/field SEO pages, and any form of application intermediation.
+- **Static-first.** I did not want to pay for, or babysit, a live scraper API. A static site costs nothing, has no outage surface, and the dataset is auditable in git. The trade-off is weekly rather than real-time freshness, which is why every card shows when its facts were last checked.
+- **Curated facts plus signals.** Scrapers are brittle and misread pages. I keep the facts human-owned and let the machines supply evidence and flag drift, rather than letting a parser overwrite a deadline.
+- **Fail-closed robots.** I obey `robots.txt` and give up when a site blocks bots, instead of trying to look like a browser. The cost is that some sources stay manual-only; I accept that and report it honestly.
+- **No backend, no accounts.** Saved searches live in the browser, and the Excel export is the way to move them between devices.
+- **Master's only, Nigeria-eligible, engineering and technology focus.** That is the scope of the first dataset. PhD records are not included.
+- **Left for later:** shareable filter URLs, `.ics` deadline export, email or Telegram digests, per-country or per-field pages, and any form of application intermediation.
 
 ---
 
 ## 8. How to extend
 
-- **New programme**: add a record to `data/curated/programmes.yaml` matching `CuratedProgrammeSchema`, add a source in `data/sources.yaml` (at least `link-only`), run `npm run refresh:offline` to validate, then `npm run refresh` to get live health.
-- **New parser**: implement an adapter in `packages/scrapers/src/adapters/`, export it from `adapters/index.ts`, register its id type in the schema if needed, add a fixture test in `packages/scrapers/test/`, and point a source at it. Adapters must only read pages robots.txt allows and must throw `ParseError` when expected text is absent.
-- **New filter**: add to `FilterState` + `DEFAULT_FILTERS` + `activeFilterCount` + `matchesFilters` (and `sanitizeFilters` keys) in `packages/web/src/filters.ts`, then wire controls in `FilterSidebar.tsx` and tests. Exports pick up new columns via `RESULT_COLUMNS`.
+- **New programme:** add a record to `data/curated/programmes.yaml` that satisfies `CuratedProgrammeSchema`, add a source to `data/sources.yaml` (at least `adapter: link-only`), run `npm run refresh:offline` to validate, then `npm run refresh` for a live check.
+- **New parser:** implement an adapter in `packages/scrapers/src/adapters/` and export it from `adapters/index.ts`, add an HTML fixture and a test in `packages/scrapers/test/`, and point a source at it. An adapter must only read pages that `robots.txt` allows and must throw `ParseError` when its expected text is absent.
+- **New filter:** add the key to `FilterState`, `DEFAULT_FILTERS`, `activeFilterCount` and `matchesFilters` in `packages/web/src/filters.ts` (and to `sanitizeFilters` if it should survive storage), wire the control in `FilterSidebar.tsx` and cover it in `packages/web/test/filters.test.ts`. Add a chip in `active-filter-chips.ts` if it should be removable.
+- **New export column:** add an entry to `RESULT_COLUMNS` in `packages/web/src/export-xlsx.ts`; the results sheets pick it up automatically.
