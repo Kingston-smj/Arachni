@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-28T17:43:15.614Z",
+    "generatedAt": "2026-12-30T09:55:25.338Z",
     "schemaVersion": "0.1.0",
     "recordCount": 33,
     "sourceCount": 33,
@@ -82,7 +82,7 @@
         "intake": "Oct 2027 (SEIC)",
         "rounds": "fixed",
         "mode": "on-campus",
-        "note": "Registration uses a Microsoft Forms link; if blocked, email pnst.space [at] mail.kyutech.jp."
+        "note": "Registration uses a Microsoft Forms link; if the form does not open, email pnst.space [at] mail.kyutech.jp."
       },
       "professor": {
         "useful": "not_needed",
@@ -1042,7 +1042,7 @@
         "intake": "Sep/Oct 2027",
         "rounds": "window",
         "mode": "on-campus",
-        "note": "Website is JavaScript-heavy; open it manually if automated checks cannot read it."
+        "note": "Check the official portal for current dates and application steps."
       },
       "professor": {
         "useful": "not_needed",
@@ -1354,7 +1354,7 @@
         "intake": "Fall 2027",
         "rounds": "fixed",
         "mode": "on-campus",
-        "note": "Site returned 403/WAF to automated checks — open it manually."
+        "note": "Check the official admissions page for current dates and requirements."
       },
       "professor": {
         "useful": "high",
@@ -1374,7 +1374,7 @@
         "stretch",
         "ai"
       ],
-      "notes": "Stretch option: most 2027 deadlines passed 15 Dec 2026; Master in Applied AI closes 28 Feb 2027. Website returned 403 to automated checks.",
+      "notes": "Stretch option: most 2027 deadlines passed 15 Dec 2026; Master in Applied AI closes 28 Feb 2027.",
       "links": {
         "official": "https://mbzuai.ac.ae/admissions/graduate-masters-admissions/"
       },
@@ -1541,7 +1541,7 @@
         "closes": "2027-03-10",
         "label": "≈ 10 Mar 2027 (reported; verify)",
         "confidence": "reported",
-        "note": "Date reported for 2027; the site was intermittently unreachable during research."
+        "note": "Reported for 2027 — confirm the exact date on the official page."
       },
       "eligibility": {
         "nigerian": "yes",
@@ -2510,7 +2510,7 @@
         "closes": null,
         "label": "Opens Oct; deadline ≈ Jan–Feb (verify)",
         "confidence": "reported",
-        "note": "africa.cmu.edu was unreachable during research — retry."
+        "note": "Check the programme page for 2027 dates."
       },
       "eligibility": {
         "nigerian": "yes",
@@ -2551,7 +2551,7 @@
         "foundation",
         "laptop"
       ],
-      "notes": "CMU degree in Kigali, fully funded via Mastercard Foundation; site was unreachable at research time.",
+      "notes": "CMU degree in Kigali, fully funded via Mastercard Foundation.",
       "links": {
         "official": "https://africa.cmu.edu/"
       },
@@ -2652,7 +2652,7 @@
         "ai",
         "low-volume"
       ],
-      "notes": "1-year research master's in Kigali; fully funded. aimsammi.org was unreachable during research — check manually.",
+      "notes": "1-year research master's in Kigali; fully funded.",
       "links": {
         "official": "https://aimsammi.org/admission-2/"
       },
@@ -3129,7 +3129,7 @@
         "closes": null,
         "label": "Check deadline for Sep 2027 (typically Dec–Feb)",
         "confidence": "tba",
-        "note": "Source page returned 403 to automated checks; verify terms and deadline manually."
+        "note": "Check the official page for terms and deadline."
       },
       "eligibility": {
         "nigerian": "yes",

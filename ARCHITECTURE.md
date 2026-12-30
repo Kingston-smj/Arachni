@@ -153,20 +153,19 @@ React 19 SPA built by Vite (`base: './'` so it works from any static path). No r
 - `stipendMinUsd` compares against approximate USD/month and excludes one-off or non-monthly amounts.
 - `deadlineWithin` looks only at open, dated deadlines (`0..N` days from "now"); `hideExpired` hides dated records whose close date has passed.
 - Age/GPA inputs are applied only when filled in; a programme with no cap passes. Age filters out applicants at or above the cap (`age >= cap`); GPA is entered on a 4.0 scale and each programme's minimum is normalised to 4.0 before comparison.
-- `autoCheck: 'needs_manual'` matches `NEEDS_MANUAL_ATTENTION`; `professorHelps` matches `professor.useful` in `low | medium | high`; `hiddenGemOnly` matches the curated flag.
+- `professorHelps` matches `professor.useful` in `low | medium | high`; `hiddenGemOnly` matches the curated flag.
 - `includeWatchlist` defaults to **on** so nothing is hidden by surprise; the card marks watchlist items with a dashed style/pill.
 
 `summariseQuery(results, total, now)` returns `shown`, per-route counts for all four routes, per-fee-state counts for all four fee states (zeros included), and the nearest open deadline. `App` renders this as the **"Response to your query"** strip: headline, query sentence, nearest deadline, clickable route chips and fee chips (clicking toggles the matching filter), plus generated sentences explaining the dominant route and fee profile. Route and fee also appear on every card as callouts and as filter sections. The same breakdown is written into the Excel `Query summary` sheet and the saved-search overview sheet.
 
 Sorting options: deadline (upcoming soonest first, then expired, then undated/rolling), hidden gems first, stipend high→low, and programme name A–Z.
 
-### 4.3 Manual-check honesty in the UI
+### 4.3 User-facing freshness in the UI
 
-- Hero stats show curated count, auto-parsed count, link-OK count, manual-attention count, review count and latest verification date.
-- A dismissible **health banner** appears whenever `sourcesNeedManual > 0`, with the count and buttons to open the manual-check list or filter results to them.
-- `HealthPanel` (modal) lists manual-attention sources with status/HTTP/notes, evidence snippet and parsed facts, plus **Open page ↗** (`url`) and **Alternative page ↗** (`fallbackUrl`) links; below it lists parser-checked and link-OK sources. This is the page's explicit "we could not check these automatically — go here yourself" contract.
-- Every card's verification block shows last auto-check time, link-alive status, drift alert if any, an "open manually" alert with links for non-ok sources, and the evidence snippet when a parser succeeded.
-- `Glossary` ("How to read this page") explains hidden gem, professor-contact levels, target labs, routes, fee states, auto-check statuses, confirmed/reported/TBA deadlines, watchlist, coverage glyphs and USD approximations. A footer summary repeats the key explanations.
+- Hero stats show curated count, active/watchlist counts and the last-updated timestamp.
+- Technical check state stays in `data/scholarships.json` for maintenance (and the refresh CLI); the public UI does not surface source failures, HTTP codes, robots rules, parser evidence or manual-check queues.
+- Every card's Source block shows only the plain `Facts checked <date> · official source` line plus any human-written deadline note.
+- `Glossary` ("How to read this page") explains hidden gem, professor-contact levels, target labs, routes, fee states, confirmed/reported/TBA deadlines, watchlist, coverage glyphs and USD approximations.
 
 ### 4.4 Saved searches + export
 
@@ -196,9 +195,9 @@ Saved searches store the filter state, generated name, timestamp and result coun
 
 ## 7. Design decisions and boundaries
 
-- **Static-first** beats a live scraper API: zero cost, fast, no outage surface, and the dataset is auditable in git. The trade-off is weekly rather than real-time freshness, which is honest because every card shows verification dates and auto-check status.
+- **Static-first** beats a live scraper API: zero cost, fast, no outage surface, and the dataset is auditable in git. The trade-off is weekly rather than real-time freshness; every card shows when its facts were last checked.
 - **Curated + signals** rather than auto-overwrite: scrapers are brittle and can misread pages; humans own facts, machines provide evidence and flag drift.
-- **Fail-closed robots** and honest failure states; we do not fight bot protection. Some sources will always be manual — the product treats that as a first-class state, not an error to hide.
+- **Fail-closed robots** and honest failure states; we do not fight bot protection. Some sources stay manual internally; users only see curated facts with a plain checked date and the official link.
 - **No backend / no accounts** in v1. Saved searches are local; Excel export is the portability mechanism.
 - **Master's-only, Nigeria-eligible, engineering/technology focus** for v1. PhD records are not included.
 - **Deliberately future** (not built): shareable filter URLs, `.ics` deadline export, email/Telegram digests, per-country/field SEO pages, and any form of application intermediation.

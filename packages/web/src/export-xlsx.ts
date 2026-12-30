@@ -17,7 +17,6 @@ import {
   PROFESSOR_HELP_LABELS,
   ROUTE_LABELS,
   ROUNDS_LABELS,
-  SOURCE_STATUS_LABELS,
   TRI_LABELS,
   TUITION_LABELS,
   WORK_EXPERIENCE_LABELS,
@@ -156,10 +155,6 @@ export const RESULT_COLUMNS: ResultColumn[] = [
   { header: 'Official link', width: 42, pick: (p) => p.links.official },
   { header: 'Notes', width: 50, pick: (p) => p.notes },
   { header: 'Curated facts verified on', width: 13, pick: (p) => p.verifiedOn },
-  { header: 'Auto-check status', width: 24, pick: (p) => SOURCE_STATUS_LABELS[p.verification.autoCheckStatus] },
-  { header: 'Last auto-checked', width: 20, pick: (p) => p.verification.lastChecked?.slice(0, 16).replace('T', ' ') ?? 'Never' },
-  { header: 'Link alive (auto-check)', width: 10, pick: (p) => (p.verification.linkAlive === null ? '' : p.verification.linkAlive ? 'Yes' : 'No') },
-  { header: 'Deadline needs review (drift)', width: 11, pick: (p) => (p.verification.deadlineDrift ? 'Yes' : 'No') },
 ];
 
 export function buildResultRows(programmes: Programme[], now: Date): Row[] {
@@ -230,15 +225,10 @@ function summaryLines(summary: QuerySummary, meta: ExportMeta): [string, string 
   const lines: [string, string | number][] = [
     ['Query', describeSearch(filters, summary.shown)],
     ['Exported at', timestamp(now)],
-    ['Dataset auto-checked at', timestamp(new Date(dataset.meta.generatedAt))],
-    ['Dataset schema version', dataset.meta.schemaVersion],
+    ['Dataset last updated at', timestamp(new Date(dataset.meta.generatedAt))],
     ['FX rates as of', dataset.meta.fxAsOf],
     ['Curated records in dataset', dataset.meta.recordCount],
     ['Matches for this search', summary.shown],
-    ['Sources automatically parsed', dataset.meta.sourcesAutoParsed],
-    ['Sources reachable (link OK)', dataset.meta.sourcesLinkOk],
-    ['Sources that could not be auto-verified — open manually', dataset.meta.sourcesNeedManual],
-    ['Deadline conflicts needing review', dataset.meta.reviewCount],
     ['', ''],
     ['HOW TO APPLY — route breakdown', ''],
     ...summary.routes.map<[string, string | number]>(({ route, count }) => [`  ${ROUTE_LABELS[route]}`, count]),

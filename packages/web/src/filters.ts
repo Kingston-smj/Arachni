@@ -1,7 +1,6 @@
 import {
   COUNTRY_CODES,
   COUNTRIES,
-  NEEDS_MANUAL_ATTENTION,
   ROUTES,
   countryLabel,
   daysUntil,
@@ -18,7 +17,6 @@ import {
 } from '@arachni/schema';
 
 export type LengthBucket = 'short' | 'mid' | 'long';
-export type AutoCheckFilter = '' | 'ok' | 'manual' | 'needs_manual';
 export type SortKey = 'deadline' | 'name' | 'stipend' | 'gem';
 
 export interface FilterState {
@@ -50,7 +48,6 @@ export interface FilterState {
   professorHelps: boolean;
   hiddenGemOnly: boolean;
   includeWatchlist: boolean;
-  autoCheck: AutoCheckFilter;
 }
 
 export const DEFAULT_FILTERS: FilterState = {
@@ -82,7 +79,6 @@ export const DEFAULT_FILTERS: FilterState = {
   professorHelps: false,
   hiddenGemOnly: false,
   includeWatchlist: true,
-  autoCheck: '',
 };
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -151,7 +147,6 @@ export function activeFilterCount(f: FilterState): number {
     f.professorHelps,
     f.hiddenGemOnly,
     !f.includeWatchlist,
-    f.autoCheck !== '',
   ];
   return flags.filter(Boolean).length;
 }
@@ -260,9 +255,6 @@ export function matchesFilters(p: Programme, f: FilterState, now: Date): boolean
   if (f.modes.length && !f.modes.includes(me.mode)) return false;
   if (f.rounds.length && !f.rounds.includes(me.rounds)) return false;
   if (f.professorHelps && p.professor.useful !== 'high' && p.professor.useful !== 'medium') return false;
-
-  if (f.autoCheck === 'needs_manual' && !NEEDS_MANUAL_ATTENTION.includes(p.verification.autoCheckStatus)) return false;
-  if ((f.autoCheck === 'ok' || f.autoCheck === 'manual') && p.verification.autoCheckStatus !== f.autoCheck) return false;
 
   return true;
 }

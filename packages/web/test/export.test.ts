@@ -32,7 +32,6 @@ describe('RESULT_COLUMNS', () => {
     expect(headers).toContain('Professor contact useful?');
     expect(headers).toContain('Hidden gem');
     expect(headers).toContain('Target labs / links');
-    expect(headers).toContain('Auto-check status');
   });
 
   it('builds one header row plus one row per programme with human-readable route and fee labels', () => {
@@ -79,7 +78,7 @@ describe('buildCurrentResultsWorkbook', () => {
     for (const route of Object.values(ROUTE_LABELS)) expect(text).toContain(route);
     for (const fee of Object.values(FEE_LABELS)) expect(text).toContain(fee);
     expect(text).toContain('Matches for this search | ' + String(results.length));
-    expect(text).toContain('Dataset auto-checked at');
+    expect(text).toContain('Dataset last updated at');
     expect(text).toContain('Nearest open deadline');
   });
 });

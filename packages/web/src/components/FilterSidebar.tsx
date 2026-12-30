@@ -162,7 +162,6 @@ export function FilterSidebar({ filters: f, programmes, onChange, onReset, onClo
       (f.hideExpired ? 1 : 0) +
       (f.hiddenGemOnly ? 1 : 0) +
       (!f.includeWatchlist ? 1 : 0) +
-      (f.autoCheck ? 1 : 0) +
       f.routes.length +
       (f.fee ? 1 : 0) +
       f.modes.length +
@@ -443,15 +442,6 @@ export function FilterSidebar({ filters: f, programmes, onChange, onReset, onClo
           <Check label="◆ Hidden gems (low-traction) only" checked={f.hiddenGemOnly} onChange={(v) => onChange({ hiddenGemOnly: v })} />
           <Check label="Include watchlist items" checked={f.includeWatchlist} onChange={(v) => onChange({ includeWatchlist: v })} />
         </div>
-        <label className="select-row">
-          <span>Auto-check status</span>
-          <select value={f.autoCheck} onChange={(e) => onChange({ autoCheck: e.target.value as FilterState['autoCheck'] })}>
-            <option value="">Any status</option>
-            <option value="ok">Auto-checked only</option>
-            <option value="manual">Link OK — verify manually</option>
-            <option value="needs_manual">Couldn’t check automatically</option>
-          </select>
-        </label>
       </Section>
     </aside>
   );

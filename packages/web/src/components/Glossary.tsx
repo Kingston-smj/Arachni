@@ -2,7 +2,6 @@ import {
   FEE_LABELS,
   PROFESSOR_HELP_LABELS,
   ROUTE_LABELS,
-  SOURCE_STATUS_LABELS,
 } from '@arachni/schema';
 import { Modal } from './Modal';
 
@@ -65,21 +64,6 @@ export function Glossary({ onClose }: { onClose: () => void }) {
             <li><strong>{FEE_LABELS.varies}</strong> — depends on the route, programme or country.</li>
             <li><strong>{FEE_LABELS.unknown}</strong> — not stated on the official page we checked; look before submitting.</li>
           </ul>
-        </section>
-        <section>
-          <h3>Freshness &amp; auto-check status</h3>
-          <ul>
-            <li><strong>{SOURCE_STATUS_LABELS.ok}</strong> — the page was fetched this cycle and a parser read a date/status signal from it. Evidence is shown on the card.</li>
-            <li><strong>{SOURCE_STATUS_LABELS.manual}</strong> — the link is live but there is no automatic parser; a human should read the page.</li>
-            <li><strong>{SOURCE_STATUS_LABELS.blocked}</strong> — bot protection or robots.txt refused automated access. Arachni does not bypass it; use “Open manually”.</li>
-            <li><strong>{SOURCE_STATUS_LABELS.broken}</strong> — HTTP 404/410: the link moved or died; open the alternative page or search for it.</li>
-            <li><strong>{SOURCE_STATUS_LABELS.error}</strong> — timeout or server error during the check; the site may still work in a browser.</li>
-            <li><strong>{SOURCE_STATUS_LABELS.skipped}</strong> — no check has run yet (offline refresh with no previous result).</li>
-          </ul>
-          <p>
-            Auto-check results are <strong>signals, not overwrites</strong>. If a page shows a different closing date, the curated record stays as
-            written and the card gets a “needs review” flag so a human can decide.
-          </p>
         </section>
         <section>
           <h3>Other labels</h3>

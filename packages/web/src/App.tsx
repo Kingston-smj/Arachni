@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NEEDS_MANUAL_ATTENTION } from '@arachni/schema';
 import { dataset } from './data';
 import {
   DEFAULT_FILTERS,
@@ -31,7 +30,6 @@ import logoLightUrl from './assets/logo.svg';
 import logoDarkUrl from './assets/logo-dark.svg';
 import { FilterSidebar } from './components/FilterSidebar';
 import { ResultCard } from './components/ResultCard';
-import { HealthPanel } from './components/HealthPanel';
 import { SavedSearchesPanel } from './components/SavedSearchesPanel';
 import { Glossary } from './components/Glossary';
 import { CloseIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from './components/Icons';
@@ -47,10 +45,8 @@ export default function App() {
   const [now] = useState(() => new Date());
   const [saved, setSaved] = useState<SavedSearch[]>(() => loadSavedSearches());
   const [mobileFilters, setMobileFilters] = useState(false);
-  const [showHealth, setShowHealth] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   const [showGlossary, setShowGlossary] = useState(false);
-  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [exportingCurrent, setExportingCurrent] = useState(false);
   const [exportingSaved, setExportingSaved] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -66,14 +62,8 @@ export default function App() {
     [filters, sort, now],
   );
   const summary = useMemo(() => summariseQuery(results, dataset.programmes.length, now), [results, now]);
-  const manualSources = useMemo(() => dataset.sources.filter((s) => NEEDS_MANUAL_ATTENTION.includes(s.status)), []);
   const activeProgrammes = useMemo(() => dataset.programmes.filter((p) => p.status === 'active').length, []);
   const watchlistProgrammes = dataset.programmes.length - activeProgrammes;
-  const latestVerified = useMemo(() => {
-    const latest = dataset.programmes.map((p) => p.verifiedOn).sort().at(-1);
-    return latest ? formatDate(latest) : formatTimestamp(meta.generatedAt);
-  }, [meta.generatedAt]);
-
   const notify = useCallback((message: string, tone: Toast['tone'] = 'ok') => {
     setToast({ message, tone });
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -113,12 +103,6 @@ export default function App() {
     setFilters({ ...DEFAULT_FILTERS });
     notify('Filters cleared.');
   }, [notify]);
-
-  const showManualInResults = useCallback(() => {
-    setFilters((f) => ({ ...f, autoCheck: 'needs_manual', includeWatchlist: true, hideExpired: false }));
-    setMobileFilters(false);
-    scrollToResults();
-  }, [scrollToResults]);
 
   const saveCurrent = useCallback(
     (name?: string) => {
@@ -244,10 +228,6 @@ export default function App() {
               <button type="button" onClick={() => setShowGlossary(true)}>
                 Glossary
               </button>
-              <button type="button" className={manualSources.length > 0 ? 'nav-warn' : undefined} onClick={() => setShowHealth(true)}>
-                Manual-check list
-                {manualSources.length > 0 && <span className="nav-count nav-count-warn">{manualSources.length}</span>}
-              </button>
             </nav>
           </div>
         </div>
@@ -259,8 +239,7 @@ export default function App() {
             Fully funded master’s programmes, <em>with the route and fee spelled out.</em>
           </h1>
           <p className="page-intro-sub">
-            Masters awards each showing how you apply, what it
-            costs, whether a professor helps, and how fresh the official page is. 
+            Master’s awards each showing how you apply, what it costs, whether a professor helps, and when the official page was last checked.
             No account, no tracking, no cost.
           </p>
           <p className="page-meta">
@@ -277,50 +256,11 @@ export default function App() {
               ·
             </span>
             <span>
-              Last auto-check <strong>{formatTimestamp(meta.generatedAt)}</strong>
-            </span>
-            <span aria-hidden className="sep">
-              ·
-            </span>
-            <span>
-              <strong>{meta.sourcesAutoParsed}</strong> auto-parsed · <strong>{meta.sourcesLinkOk}</strong> link OK ·{' '}
-              <strong>{meta.sourcesNeedManual}</strong> manual
+              Last updated <strong>{formatTimestamp(meta.generatedAt)}</strong>
             </span>
           </p>
         </div>
       </section>
-
-      {manualSources.length > 0 && !bannerDismissed && (
-        <div className="notice" role="status">
-          <div className="notice-inner">
-            <span className="notice-icon" aria-hidden="true">
-              !
-            </span>
-            <p>
-              <strong>
-                {manualSources.length} of {meta.sourceCount} official pages couldn’t be checked automatically this week.
-              </strong>{' '}
-              Facts are from the curator’s last check ({latestVerified}) — open those pages yourself before you apply.
-            </p>
-            <div className="notice-actions">
-              <button type="button" className="btn btn-small" onClick={() => setShowHealth(true)}>
-                See list
-              </button>
-              <button type="button" className="btn btn-small btn-ghost" onClick={showManualInResults}>
-                Show in results
-              </button>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setBannerDismissed(true)}
-                aria-label="Dismiss notice"
-              >
-                <CloseIcon />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <div className="layout" id="results-top">
         <div className={`sidebar-wrap${mobileFilters ? ' open' : ''}`}>
@@ -443,18 +383,13 @@ export default function App() {
                 <button type="button" className="btn" onClick={resetFilters}>
                   Reset all filters
                 </button>
-                {filters.autoCheck === 'needs_manual' && (
-                  <button type="button" className="btn btn-ghost" onClick={() => patchFilters({ autoCheck: '', includeWatchlist: true })}>
-                    Show all programmes again
-                  </button>
-                )}
               </div>
             </div>
           ) : (
             <ol className="cards" aria-label="Programmes">
               {results.map((p) => (
                 <li key={p.id}>
-                  <ResultCard p={p} now={now} sources={dataset.sources} />
+                  <ResultCard p={p} now={now} />
                 </li>
               ))}
             </ol>
@@ -469,14 +404,11 @@ export default function App() {
             </div>
             <div className="foot-meta">
               <p>
-                Dataset refreshed {formatTimestamp(meta.generatedAt)} · schema v{meta.schemaVersion} · FX rates as of {meta.fxAsOf}.
+                Last updated {formatTimestamp(meta.generatedAt)} · FX rates as of {meta.fxAsOf}.
               </p>
               <div className="link-row">
                 <button type="button" className="btn btn-small btn-ghost" onClick={() => setShowGlossary(true)}>
                   Open glossary
-                </button>
-                <button type="button" className="btn btn-small btn-ghost" onClick={() => setShowHealth(true)}>
-                  Manual-check list ({manualSources.length})
                 </button>
               </div>
             </div>
@@ -484,7 +416,6 @@ export default function App() {
         </main>
       </div>
 
-      {showHealth && <HealthPanel dataset={dataset} onClose={() => setShowHealth(false)} onShowInResults={showManualInResults} />}
       {showSaved && (
         <SavedSearchesPanel
           saved={saved}

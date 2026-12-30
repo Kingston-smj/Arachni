@@ -10,23 +10,20 @@ import {
   GRE_LABELS,
   LANGUAGE_LABELS,
   MODE_LABELS,
-  NEEDS_MANUAL_ATTENTION,
   PROGRAMME_STATUS_LABELS,
   PROGRAMME_TYPE_LABELS,
   PROFESSOR_HELP_LABELS,
   ROUTE_LABELS,
   ROUNDS_LABELS,
-  SOURCE_STATUS_LABELS,
   TUITION_LABELS,
   WORK_EXPERIENCE_LABELS,
   countryLabel,
   formatMoney,
   type Programme,
-  type SourceHealth,
   type TriState,
   type TuitionState,
 } from '@arachni/schema';
-import { autoCheckTone, deadlineInfo, fieldShort, formatDate, formatTimestamp, type DeadlineInfo } from '../display';
+import { deadlineInfo, fieldShort, formatDate, type DeadlineInfo } from '../display';
 import { ExternalIcon } from './Icons';
 
 const TRI_ICON: Record<TriState, string> = { yes: '✓', partial: '◐', no: '✗', unknown: '?' };
@@ -95,18 +92,12 @@ function EligChip({ label, value, tone }: Constraint) {
   );
 }
 
-export function ResultCard({ p, now, sources }: { p: Programme; now: Date; sources: SourceHealth[] }) {
+export function ResultCard({ p, now }: { p: Programme; now: Date }) {
   const info = deadlineInfo(p, now);
   const fee = p.mechanics.applicationFee;
   const stipend = p.funding.stipend;
   const el = p.eligibility;
   const me = p.mechanics;
-  const ver = p.verification;
-  const relevant = sources.filter((s) => ver.sourceIds.includes(s.sourceId));
-  const manualSources = relevant.filter((s) => NEEDS_MANUAL_ATTENTION.includes(s.status));
-  const manualLink = manualSources[0]?.fallbackUrl ?? manualSources[0]?.url ?? p.links.official;
-  const parsed = relevant.find((s) => s.status === 'ok' && s.signals?.evidence);
-  const drifted = relevant.find((s) => s.deadlineDrift);
 
   const stipendLine =
     stipend.amount !== null && stipend.currency
@@ -244,28 +235,6 @@ export function ResultCard({ p, now, sources }: { p: Programme; now: Date; sourc
         {p.competition !== 'unknown' && <span className="tag">{COMPETITION_LABELS[p.competition]}</span>}
       </div>
 
-      {(drifted || manualSources.length > 0) && (
-        <div className="card-alerts">
-          {drifted && (
-            <p className="card-alert">
-              <span>
-                <strong>Needs review</strong> — the deadline differs on the official page; the curated date above is unchanged.
-              </span>
-            </p>
-          )}
-          {manualSources.length > 0 && (
-            <p className="card-alert">
-              <span>
-                <strong>Couldn’t auto-check this page</strong> — facts are from the curator’s last check. Confirm on the official page.
-              </span>
-              <a href={manualLink} target="_blank" rel="noopener noreferrer">
-                Open source <ExternalIcon />
-              </a>
-            </p>
-          )}
-        </div>
-      )}
-
       <div className="card-actions">
         <a className="btn btn-primary" href={p.links.official} target="_blank" rel="noopener noreferrer">
           Official page <ExternalIcon />
@@ -280,7 +249,7 @@ export function ResultCard({ p, now, sources }: { p: Programme; now: Date; sourc
       <details className="card-details">
         <summary>
           <span>Show details</span>
-          <span className="details-hint">Funding breakdown, eligibility, professor contact, verification</span>
+          <span className="details-hint">Funding breakdown, eligibility, professor contact, source</span>
         </summary>
         <div className="details-grid">
           <div className="details-col">
@@ -410,39 +379,8 @@ export function ResultCard({ p, now, sources }: { p: Programme; now: Date; sourc
             </section>
 
             <section className="detail-section">
-              <h4>Source &amp; freshness</h4>
-              <p className="verify-line">
-                <span className={`tag ${autoCheckTone(ver.autoCheckStatus)}`}>{SOURCE_STATUS_LABELS[ver.autoCheckStatus]}</span>
-              </p>
-              <p className="micro">
-                Facts checked {formatDate(p.verifiedOn)} · official source · auto-checked {formatTimestamp(ver.lastChecked)}
-              </p>
-              {ver.deadlineDrift && drifted && (
-                <div className="alert">
-                  <strong>Needs review — deadline differs on the official page.</strong>{' '}
-                  {drifted.signals?.closes
-                    ? `The auto-check saw a close date of ${formatDate(drifted.signals.closes)}`
-                    : 'The auto-check saw a different deadline'}
-                  {drifted.signals?.evidence ? <> (“{drifted.signals.evidence}”)</> : null}. The curated date above has not been overwritten.
-                </div>
-              )}
-              {manualSources.length > 0 && (
-                <div className="alert">
-                  <strong>Couldn’t verify this page automatically.</strong> {manualSources[0]!.notes}
-                  <div className="alert-actions">
-                    <a className="btn btn-small" href={manualLink} target="_blank" rel="noopener noreferrer">
-                      Open manually <ExternalIcon />
-                    </a>
-                    <span className="micro">Facts shown are from the curator’s last check — confirm the deadline on the official page.</span>
-                  </div>
-                </div>
-              )}
-              {parsed?.signals?.evidence && (
-                <div className="evidence">
-                  <span className="evidence-k">Latest auto-check evidence</span>
-                  <span className="evidence-v">{parsed.signals.evidence}</span>
-                </div>
-              )}
+              <h4>Source</h4>
+              <p className="micro">Facts checked {formatDate(p.verifiedOn)} · official source</p>
               {p.deadline.note && (
                 <p className="block-note">
                   <strong>Deadline note ({DEADLINE_CONFIDENCE_LABELS[p.deadline.confidence].toLowerCase()}):</strong> {p.deadline.note}

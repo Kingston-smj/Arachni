@@ -1,4 +1,4 @@
-import { daysUntil, type FundingType, type Programme, type SourceStatus } from '@arachni/schema';
+import { daysUntil, type FundingType, type Programme } from '@arachni/schema';
 import type { FilterState } from './filters';
 
 export interface DeadlineInfo {
@@ -33,21 +33,6 @@ export function fundingTone(type: FundingType): string {
     case 'tuition_waiver':
       return 'tag--positive';
     case 'partial':
-      return 'tag--caution';
-    default:
-      return '';
-  }
-}
-
-/** Status tone class for an auto-check status. Anything needing a human is caution, not decoration. */
-export function autoCheckTone(status: SourceStatus): string {
-  switch (status) {
-    case 'ok':
-      return 'tag--positive';
-    case 'blocked':
-    case 'broken':
-    case 'error':
-    case 'skipped':
       return 'tag--caution';
     default:
       return '';

@@ -11,9 +11,9 @@ Arachni is a static, read-only opportunity finder. It combines a hand-checked da
 ## What you get
 
 - **33 curated opportunities** across engineering, technology, computing and related fields — all open to or realistically usable by Nigeria-eligible academics.
-- **Rich filters**: country, field, funding type, eight coverage checks (tuition, stipend, housing, flights, insurance, research grant, laptop, stipend minimum in approximate USD/month), funder type, research vs taught, length, deadline window, eligibility (Nigerian, developing-country, no GRE, flexible English test, no work experience, your age and GPA, language of instruction), route, application fee, intake mode, rolling vs fixed rounds, professor-leverage, hidden gems, and auto-check status.
+- **Rich filters**: country, field, funding type, eight coverage checks (tuition, stipend, housing, flights, insurance, research grant, laptop, stipend minimum in approximate USD/month), funder type, research vs taught, length, deadline window, eligibility (Nigerian, developing-country, no GRE, flexible English test, no work experience, your age and GPA, language of instruction), route, application fee, intake mode, rolling vs fixed rounds, professor-leverage and hidden gems.
 - **A plain-language response to every query** — not just a list. A summary strip breaks down how the matching programmes are applied to (central portal vs professor/lab dependent vs institution nomination vs mixed) and what applying costs (free / paid / varies / not verified).
-- **Honest auto-check reporting.** When a site blocks automated access, times out, or refuses robots, Arachni says so, tells you how many sources are affected, and gives you a working link to open the page manually. It never pretends a blocked page was checked.
+- **Plain source dates.** Every card shows when its facts were last checked and links straight to the official page.
 - **Saved searches** stored in your browser (`localStorage`), and **Excel `.xlsx` export** of either the current results or several saved searches at once (multi-sheet, with a query summary sheet showing the route and fee breakdown).
 - **Zero running cost.** No backend, no database, no per-request billing: a static site plus a weekly GitHub Actions job that commits updated `data/scholarships.json`.
 
@@ -58,7 +58,7 @@ Two human-owned files feed everything:
 | `data/sources.yaml` | Which official page Arachni watches for each programme, and which parser (if any) reads it. |
 | `data/scholarships.json` | Generated output: curated facts + latest auto-check signals + per-source health. Served to the site. **Do not hand-edit.** |
 
-The weekly auto-check **never overwrites curated facts**. It records *signals* (dates it saw, facts it parsed, a short evidence snippet) and flags a conflict as `deadlineDrift` ("needs review") so a human can fix the curated record. Headline counts appear on the page hero and in the "Manual-check list" panel.
+The weekly auto-check **never overwrites curated facts**. It records *signals* (dates it saw, facts it parsed, a short evidence snippet) and flags a conflict as `deadlineDrift` so a human can fix the curated record. Technical check status stays in the dataset for maintenance; the public UI shows only the plain source-checked date.
 
 To add or change an opportunity:
 
@@ -86,7 +86,7 @@ If you maintain one of these scholarship pages and have concerns, please open an
 
 Exports use [`write-excel-file`](https://www.npmjs.com/package/write-excel-file) entirely in the browser.
 
-- **Current results** → `arachni-results-YYYY-MM-DD.xlsx` with two sheets: `Results` (one row per programme, ~58 columns including route, route explanation, fee state, fee amount, fee note, eligibility details, professor verdict, target labs, hidden-gem flag, auto-check status) and `Query summary` (route breakdown, fee breakdown, dataset freshness, active filters JSON).
+- **Current results** → `arachni-results-YYYY-MM-DD.xlsx` with two sheets: `Results` (one row per programme, ~58 columns including route, route explanation, fee state, fee amount, fee note, eligibility details, professor verdict, target labs, hidden-gem flag) and `Query summary` (route breakdown, fee breakdown, dataset freshness, active filters JSON).
 - **Saved searches** → `arachni-saved-searches-YYYY-MM-DD.xlsx` with a `Saved searches` overview sheet plus one results sheet per selected search, sheet names sanitised to Excel's 31-character limit and de-duplicated.
 
 Saved searches live only in this browser's `localStorage`; exporting them is how you move them between devices.

@@ -19,12 +19,6 @@ export interface ActiveFilterChip {
   patch: Partial<FilterState>;
 }
 
-const AUTO_CHECK_LABELS: Record<string, string> = {
-  ok: 'Auto-checked only',
-  manual: 'Link OK — verify manually',
-  needs_manual: 'Couldn’t check automatically',
-};
-
 /** One removable chip per active filter value, in the same order the sidebar presents them. */
 export function activeFilterChips(f: FilterState): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
@@ -134,13 +128,6 @@ export function activeFilterChips(f: FilterState): ActiveFilterChip[] {
   }
   if (f.hiddenGemOnly) chips.push({ key: 'hidden-gem', label: 'Hidden gems only', patch: { hiddenGemOnly: false } });
   if (!f.includeWatchlist) chips.push({ key: 'watchlist', label: 'Excluding watchlist', patch: { includeWatchlist: true } });
-  if (f.autoCheck) {
-    chips.push({
-      key: 'auto-check',
-      label: AUTO_CHECK_LABELS[f.autoCheck] ?? f.autoCheck,
-      patch: { autoCheck: '' },
-    });
-  }
 
   return chips;
 }

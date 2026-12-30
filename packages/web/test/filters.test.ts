@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DatasetSchema, NEEDS_MANUAL_ATTENTION, ROUTES, type Dataset, type Programme } from '@arachni/schema';
+import { DatasetSchema, ROUTES, type Dataset, type Programme } from '@arachni/schema';
 import { readFileSync } from 'node:fs';
 import {
   DEFAULT_FILTERS,
@@ -94,16 +94,12 @@ describe('matchesFilters', () => {
     expect(matchesFilters(byId('mbzuai'), f({ myGpa: '3.5' }), NOW)).toBe(true);
   });
 
-  it('filters by professor leverage, hidden gems, watchlist and auto-check status', () => {
+  it('filters by professor leverage, hidden gems and watchlist', () => {
     expect(matchesFilters(byId('si-scholarship'), f({ professorHelps: true }), NOW)).toBe(false);
     expect(matchesFilters(byId('tohoku-space-robotics'), f({ professorHelps: true }), NOW)).toBe(true);
     expect(matchesFilters(byId('padua-excellence'), f({ hiddenGemOnly: true }), NOW)).toBe(true);
     expect(matchesFilters(byId('kth-scholarship'), f({ hiddenGemOnly: true }), NOW)).toBe(false);
     expect(matchesFilters(byId('chevening'), f({ includeWatchlist: false }), NOW)).toBe(false);
-    for (const p of dataset.programmes) {
-      const match = matchesFilters(p, f({ autoCheck: 'needs_manual' }), NOW);
-      expect(match).toBe(NEEDS_MANUAL_ATTENTION.includes(p.verification.autoCheckStatus));
-    }
   });
 
   it('searches across names, hosts, notes and lab names (all tokens must match)', () => {
