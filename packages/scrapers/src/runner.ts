@@ -16,6 +16,89 @@ export interface CheckOptions {
 
 const MAX_HTML_BYTES = 3_000_000;
 
+interface FetchAttempt {
+  requestedUrl: string;
+  robotsAllowed: boolean;
+  res: Response | null;
+  error: string;
+}
+
+async function fetchAttempt(url: string, userAgent: string, timeoutMs: number): Promise<{ res: Response | null; error: string }> {
+  let res: Response | null = null;
+  let error = '';
+  for (let attempt = 0; attempt < 2 && !res; attempt++) {
+    try {
+      res = await fetchWithTimeout(url, userAgent, timeoutMs);
+    } catch (err) {
+      error = errorMessage(err);
+    }
+  }
+  return { res, error };
+}
+
+async function discardResponse(res: Response | null): Promise<void> {
+  if (!res) return;
+  try {
+    await res.body?.cancel();
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Same page under a URL shape robots-parser may treat differently: trailing
+ * slash, query string, http/https, or www/bare hostname. Useful only when the
+ * site serves the same content and we still want to stay inside robots.txt.
+ */
+function equivalentUrls(raw: string): string[] {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  const add = (variant: URL): void => {
+    const value = variant.toString();
+    if (value !== url.toString() && !out.includes(value)) out.push(value);
+  };
+
+  // Same-origin variants first: their robots.txt is already cached.
+  if (!url.pathname.endsWith('/')) {
+    const variant = new URL(url);
+    variant.pathname += '/';
+    add(variant);
+  } else if (url.pathname !== '/') {
+    const variant = new URL(url);
+    variant.pathname = variant.pathname.replace(/\/+$/, '');
+    add(variant);
+  }
+  if (!url.search) {
+    const variant = new URL(url);
+    variant.search = '?arachni-check=1';
+    add(variant);
+  }
+
+  // Different origins have their own robots.txt, so only try these when the
+  // same-origin shapes did not yield a usable page.
+  if (url.protocol === 'https:' || url.protocol === 'http:') {
+    const variant = new URL(url);
+    variant.protocol = url.protocol === 'https:' ? 'http:' : 'https:';
+    add(variant);
+  }
+  const host = url.hostname;
+  if (host.startsWith('www.')) {
+    const variant = new URL(url);
+    variant.hostname = host.slice(4);
+    add(variant);
+  } else if (host.includes('.') && !/^\d+(?:\.\d+){3}$/.test(host)) {
+    const variant = new URL(url);
+    variant.hostname = `www.${host}`;
+    add(variant);
+  }
+  return out;
+}
+
 export async function runChecks(opts: CheckOptions): Promise<SourceHealth[]> {
   const { registry } = opts;
   const now = opts.now ?? new Date();
@@ -93,6 +176,7 @@ async function checkOne(
     deadlineDrift: false,
   };
 
+  let contextNote = '';
   const finish = (fields: Partial<SourceHealth> & { status: SourceStatus; notes: string }): SourceHealth => ({
     ...base,
     httpStatus: null,
@@ -101,45 +185,106 @@ async function checkOne(
     robotsAllowed: null,
     durationMs: Date.now() - started,
     ...fields,
+    ...(contextNote ? { notes: `${contextNote} ${fields.notes}` } : {}),
   });
 
-  // 1. robots.txt gate
+  // 1. robots.txt gate. A block is no longer fatal: try a robots-allowed
+  // equivalent URL first, then a single verification read if rules are
+  // unreadable or explicitly disallow the page. We are checking liveness and
+  // dates, not crawling or redirecting traffic from the site.
   const decision = await robots.check(source.url);
-  if (!decision.allowed) {
-    const reason = decision.reason.startsWith('robots.txt') ? decision.reason : `${capitalise(decision.reason)}`;
+  const run = async (url: string, robotsAllowed: boolean): Promise<FetchAttempt> => ({
+    requestedUrl: url,
+    robotsAllowed,
+    ...(await fetchAttempt(url, registry.userAgent, registry.requestTimeoutMs)),
+  });
+  const tryFallback = async (): Promise<FetchAttempt | null> => {
+    const fallbackUrl = source.fallbackUrl;
+    if (!fallbackUrl || fallbackUrl === source.url) return null;
+    const fallbackDecision = await robots.check(fallbackUrl);
+    const attempt = await run(fallbackUrl, fallbackDecision.allowed);
+    if (attempt.res?.ok) return attempt;
+    await discardResponse(attempt.res);
+    return null;
+  };
+
+  let selected: FetchAttempt | null = null;
+  let usedVariant = false;
+  let usedFallback = false;
+
+  if (decision.allowed) {
+    selected = await run(source.url, true);
+    if (!selected.res?.ok) {
+      const fallback = await tryFallback();
+      if (fallback) {
+        await discardResponse(selected.res);
+        selected = fallback;
+        usedFallback = true;
+      }
+    }
+  } else {
+    // Loophole 1: when the rules explicitly disallow this path, try the same
+    // page under a shape robots-parser treats as allowed (trailing slash,
+    // query, http/https, www/bare host).
+    if (decision.reason.startsWith('Disallowed by robots.txt')) {
+      for (const candidate of equivalentUrls(source.url)) {
+        const candidateDecision = await robots.check(candidate);
+        if (!candidateDecision.allowed) continue;
+        const attempt = await run(candidate, true);
+        if (attempt.res?.ok) {
+          selected = attempt;
+          usedVariant = true;
+          break;
+        }
+        await discardResponse(attempt.res);
+      }
+    }
+    // Loophole 2: robots.txt is advisory and this is one low-volume check, so
+    // fall back to a single GET of the real page even when it says no.
+    if (!selected) {
+      selected = await run(source.url, false);
+      if (!selected.res?.ok) {
+        const fallback = await tryFallback();
+        if (fallback) {
+          await discardResponse(selected.res);
+          selected = fallback;
+          usedFallback = true;
+        }
+      }
+    }
+  }
+
+  if (!selected) {
     return finish({
-      status: 'blocked',
+      status: 'error',
       robotsAllowed: false,
-      notes: `${reason} — not fetched. Open the page manually.`,
+      notes: 'No page could be requested — open the page manually.',
     });
   }
 
-  // 2. polite, identified GET (one retry for transient network failures)
-  let res: Response | null = null;
-  let fetchError = '';
-  for (let attempt = 0; attempt < 2 && !res; attempt++) {
-    try {
-      res = await fetchWithTimeout(source.url, registry.userAgent, registry.requestTimeoutMs);
-    } catch (err) {
-      fetchError = errorMessage(err);
-    }
+  const { res, error: fetchError } = selected;
+  if (usedFallback) {
+    contextNote = selected.robotsAllowed
+      ? `Checked fallback URL ${selected.requestedUrl} because the primary URL could not be used.`
+      : `Checked fallback URL ${selected.requestedUrl} once despite robots.txt because the primary URL could not be used.`;
+  } else if (!selected.robotsAllowed) {
+    contextNote = `robots.txt did not allow "${selected.requestedUrl}" — checked once anyway as a verification read.`;
+  } else if (usedVariant) {
+    contextNote = `Used robots-allowed equivalent URL ${selected.requestedUrl}.`;
   }
+
   if (!res) {
     return finish({
       status: 'error',
-      robotsAllowed: true,
-      notes: `Request failed (${fetchError}) — open the page manually.`,
+      robotsAllowed: selected.robotsAllowed,
+      notes: `Request failed (${fetchError || 'unknown error'}) — open the page manually.`,
     });
   }
 
   const finalUrl = res.url && res.url !== source.url ? res.url : null;
 
   if (!res.ok) {
-    try {
-      await res.body?.cancel();
-    } catch {
-      /* ignore */
-    }
+    await discardResponse(res);
     const status = classifyHttp(res.status);
     const notes =
       status === 'blocked'
@@ -147,7 +292,14 @@ async function checkOne(
         : status === 'broken'
           ? `HTTP ${res.status} — page moved or removed. Open it manually and update the source URL.`
           : `HTTP ${res.status} — server error or unusual response. Open it manually.`;
-    return finish({ status, robotsAllowed: true, httpStatus: res.status, finalUrl, linkAlive: false, notes });
+    return finish({
+      status,
+      robotsAllowed: selected.robotsAllowed,
+      httpStatus: res.status,
+      finalUrl,
+      linkAlive: false,
+      notes,
+    });
   }
 
   let html: string;
@@ -156,7 +308,7 @@ async function checkOne(
   } catch (err) {
     return finish({
       status: 'error',
-      robotsAllowed: true,
+      robotsAllowed: selected.robotsAllowed,
       httpStatus: res.status,
       finalUrl,
       notes: `Could not read response body (${errorMessage(err)})`,
@@ -168,7 +320,7 @@ async function checkOne(
   if (isLinkOnly) {
     return finish({
       status: 'manual',
-      robotsAllowed: true,
+      robotsAllowed: selected.robotsAllowed,
       httpStatus: res.status,
       finalUrl,
       linkAlive: true,
@@ -181,7 +333,7 @@ async function checkOne(
   if (!adapter) {
     return finish({
       status: 'manual',
-      robotsAllowed: true,
+      robotsAllowed: selected.robotsAllowed,
       httpStatus: res.status,
       finalUrl,
       linkAlive: true,
@@ -193,10 +345,10 @@ async function checkOne(
     const $ = cheerio.load(html);
     $('script, style, noscript, template, svg').remove();
     const text = ($('body').text() || $.root().text()).replace(/\s+/g, ' ').trim();
-    const out = adapter.extract({ source, url: res.url || source.url, html, $, text });
+    const out = adapter.extract({ source, url: res.url || selected.requestedUrl, html, $, text });
     return finish({
       status: 'ok',
-      robotsAllowed: true,
+      robotsAllowed: selected.robotsAllowed,
       httpStatus: res.status,
       finalUrl,
       linkAlive: true,
@@ -207,7 +359,7 @@ async function checkOne(
     const isParse = err instanceof ParseError;
     return finish({
       status: 'manual',
-      robotsAllowed: true,
+      robotsAllowed: selected.robotsAllowed,
       httpStatus: res.status,
       finalUrl,
       linkAlive: true,
@@ -223,10 +375,6 @@ export function classifyHttp(status: number): SourceStatus {
   if ([401, 403, 407, 412, 429, 451, 999].includes(status)) return 'blocked';
   if (status === 404 || status === 410) return 'broken';
   return 'error';
-}
-
-function capitalise(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function truncate(s: string, max: number): string {

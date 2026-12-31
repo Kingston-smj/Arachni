@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "refresh": "npm run refresh -w @arachni/scrapers",
+    "refresh:update": "npm run refresh:update -w @arachni/scrapers",
     "refresh:offline": "npm run refresh:offline -w @arachni/scrapers",
     "dev": "npm run dev -w @arachni/web",
     "build": "npm run build -w @arachni/web",

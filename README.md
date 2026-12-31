@@ -64,18 +64,19 @@ npm run check      # typecheck + tests
 
 ```bash
 npm run refresh           # check every official page (about 1–2 minutes)
+npm run refresh:update    # same, and sync verified adapter signals into curated YAML
 npm run refresh:offline   # rebuild data/scholarships.json without touching the network
 ```
 
-`refresh` validates the data files, checks each source in turn and writes `data/scholarships.json`. `refresh:offline` rebuilds the dataset from the curated facts and the last known check results. Neither command changes the hand-written facts.
+`refresh` validates the data files, checks each source in turn and writes `data/scholarships.json`. `refresh:update` also updates matching fields in `data/curated/programmes.yaml` from successful adapter signals — for KTH that includes opens/closes dates, results-announced date, nomination statistics, labels, notes and `verifiedOn`. It only edits existing fields in place, validates the result against the schema and aborts if any entry would be deleted or reordered. `refresh:offline` rebuilds the dataset from the curated facts and the last known check results without touching the network.
 
-A GitHub Action (`.github/workflows/refresh.yml`) runs `npm run refresh` every Monday at 04:17 UTC and on manual request, and commits the dataset if anything changed. That commit triggers a rebuild and redeploy of the site. It also keeps the scheduled workflow from being disabled under GitHub's 60-day inactivity rule.
+A GitHub Action (`.github/workflows/refresh.yml`) runs `npm run refresh:update` every Monday at 04:17 UTC and on manual request, and commits `data/scholarships.json` and `data/curated/programmes.yaml` if either changed. That commit triggers a rebuild and redeploy of the site. It also keeps the scheduled workflow from being disabled under GitHub's 60-day inactivity rule.
 
 ## Data files
 
 | File | What it holds | Who edits it |
 | --- | --- | --- |
-| `data/curated/programmes.yaml` | The hand-verified facts for each programme: funding, deadlines, eligibility, route, fee, professor leverage, lab links and sources. | People only. |
+| `data/curated/programmes.yaml` | The hand-verified facts for each programme: funding, deadlines, eligibility, route, fee, professor leverage, lab links and sources. | People, plus non-destructive weekly signal sync for parser-backed dates/stats. |
 | `data/sources.yaml` | The official page watched for each programme, and the parser (if any) that reads it. | People, when a source is added or changes. |
 | `data/scholarships.json` | The generated dataset: curated facts plus the latest check results, served to the site. | Nobody. Always regenerate it. |
 
@@ -92,7 +93,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the record format, the check status
 The weekly check is polite on purpose. It would rather report "couldn't verify" than hammer a university server or get around a bot wall.
 
 - **It says who it is.** Every request carries the User-Agent `ArachniBot/0.1 (+https://github.com/Kingston-smj/Arachni; scholarship data freshness checker)`.
-- **It reads `robots.txt` first.** A page is fetched only when `robots.txt` allows it or clearly does not exist. A `robots.txt` that refuses access or cannot be reached means the site is left alone.
+- **It reads `robots.txt` first, but treats it as advisory for link checks.** It prefers a `robots.txt`-allowed URL (or an equivalent variant/fallback), then makes one low-volume verification read if the rules refuse access or cannot be reached, recording `robotsAllowed: false` and explaining it in the notes. It does not crawl the site or copy its content elsewhere.
 - **It goes slowly.** One page at a time, at least 600 ms apart, with a 20-second timeout per request and a single retry for transient failures.
 - **It does not impersonate a browser or use proxies** to get around bot protection, paywalls, logins or CAPTCHAs, and it sticks to official programme pages rather than aggregators.
 - **It records failures.** When a page cannot be checked, the dataset stores the reason (`blocked`, `broken`, `error` or `skipped`) and the refresh command lists the source so a maintainer can open it by hand. Nothing is invented to fill the gap.

@@ -5,28 +5,34 @@ import { NEEDS_MANUAL_ATTENTION, SOURCE_STATUS_LABELS } from '@arachni/schema';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
-function parseArgs(argv: string[]): { offline: boolean; only?: string[]; quiet: boolean } {
+function parseArgs(argv: string[]): { offline: boolean; only?: string[]; quiet: boolean; updateCurated: boolean } {
   let offline = false;
   let quiet = false;
+  let updateCurated = false;
   let only: string[] | undefined;
   for (const arg of argv) {
     if (arg === '--offline') offline = true;
     else if (arg === '--quiet') quiet = true;
+    else if (arg === '--update-curated') updateCurated = true;
     else if (arg.startsWith('--only=')) only = arg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean);
   }
-  return { offline, only, quiet };
+  return { offline, only, quiet, updateCurated };
 }
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const log = args.quiet ? undefined : (line: string) => console.log(line);
 
-  console.log(`Arachni refresh${args.offline ? ' (offline)' : ''}${args.only?.length ? ` — only ${args.only.join(', ')}` : ''}`);
+  console.log(
+    `Arachni refresh${args.offline ? ' (offline)' : ''}${args.updateCurated ? ' (update curated)' : ''}` +
+      `${args.only?.length ? ` — only ${args.only.join(', ')}` : ''}`,
+  );
 
   const { dataset, datasetPath } = await refresh({
     root: REPO_ROOT,
     offline: args.offline,
     only: args.only,
+    updateCurated: args.updateCurated,
     log,
   });
 

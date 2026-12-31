@@ -12,6 +12,7 @@ import {
   type SourceRegistry,
 } from '@arachni/schema';
 import { ADAPTERS_BY_ID, LINK_ONLY_ADAPTER } from './adapters';
+import { syncCuratedYaml } from './curated-sync';
 import { mergeDataset } from './merge';
 import { runChecks } from './runner';
 
@@ -28,6 +29,8 @@ export interface RefreshOptions {
   only?: string[];
   now?: Date;
   delayMs?: number;
+  /** Apply successful adapter signals to data/curated/programmes.yaml in place. */
+  updateCurated?: boolean;
   log?: (line: string) => void;
 }
 
@@ -39,7 +42,8 @@ export interface RefreshResult {
 export async function refresh(opts: RefreshOptions): Promise<RefreshResult> {
   const root = path.resolve(opts.root);
   const registry = loadRegistry(path.join(root, DATA_PATHS.registry));
-  const curated = loadCurated(path.join(root, DATA_PATHS.curated));
+  const curatedPath = path.join(root, DATA_PATHS.curated);
+  let curated = loadCurated(curatedPath);
   validateReferences(registry, curated);
 
   const datasetPath = path.join(root, DATA_PATHS.dataset);
@@ -54,6 +58,21 @@ export async function refresh(opts: RefreshOptions): Promise<RefreshResult> {
     delayMs: opts.delayMs,
     log: opts.log,
   });
+
+  if (opts.updateCurated) {
+    const synced = syncCuratedYaml(readFileSync(curatedPath, 'utf8'), checks, { now: opts.now });
+    if (synced.changed) {
+      writeFileSync(curatedPath, synced.yaml, 'utf8');
+      curated = loadCurated(curatedPath);
+      validateReferences(registry, curated);
+      opts.log?.(`Curated YAML: updated ${synced.changes.length} field(s), ${synced.entryCount} entries preserved.`);
+      for (const change of synced.changes) {
+        opts.log?.(`  ${change.programmeId}.${change.field}: ${String(change.from)} -> ${String(change.to)}`);
+      }
+    } else {
+      opts.log?.(`Curated YAML: no signal changes; ${synced.entryCount} entries preserved.`);
+    }
+  }
 
   const dataset = mergeDataset(curated, checks, { now: opts.now });
   writeFileSync(datasetPath, `${JSON.stringify(dataset, null, 2)}\n`, 'utf8');

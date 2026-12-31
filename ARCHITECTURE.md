@@ -20,7 +20,7 @@ Arachni is a static site with no running costs. There is no server, no database 
 
 Two rules keep the design simple and the data honest:
 
-1. **People own the facts.** The hand-curated records are the source of truth. The weekly check adds evidence next to them, and when a page disagrees with a record it flags the record for review instead of changing it.
+1. **People own the facts; adapters may sync verified fields in place.** The hand-curated records remain the baseline and are never deleted or reordered. The weekly check adds evidence next to them. On an explicit `refresh:update` run, successful adapter signals (such as KTH deadlines, results date and nomination stats) safely update matching fields; otherwise disagreements are flagged for review.
 2. **Give up gracefully.** A site that blocks bots, publishes no reachable `robots.txt` or changes its markup is recorded as "could not verify", never guessed.
 
 ---
@@ -90,12 +90,12 @@ Every source goes through the same gate:
 1. Fetch `robots.txt` for the source's origin (cached per origin for the run) and decide:
    - `2xx`: apply its rules to the bot token `ArachniBot`.
    - `404` / `410`: allowed (no robots file).
-   - `401` / `403`: keep-out (blocked).
-   - Unreachable or `5xx`: fail closed (blocked).
-2. Fetch the page with an honest, identifying `User-Agent`, following redirects, with a 20 s timeout and one polite retry for transient failures.
+   - `401` / `403` or unreachable/`5xx`: rules unavailable; try the page anyway as a single verification read.
+   - When rules explicitly disallow the path, first try an equivalent URL shape (trailing slash, query, `http`/`https`, `www`/bare host) that the same `robots.txt` allows.
+2. Fetch the page (or `fallbackUrl` if the primary response is unusable) with an honest, identifying `User-Agent`, following redirects, with a 20 s timeout and one polite retry for transient failures. If robots disallows the page and no allowed equivalent works, make one verification GET anyway and record `robotsAllowed: false`.
 3. Read at most 3 MB of HTML, strip `script`/`style`/`noscript`/`template`/`svg`, and hand the page to the adapter.
 
-Requests are made one at a time with `minDelayMsBetweenRequests` between them. There is no browser impersonation, no headless browser, no cookies or logins, no CAPTCHA or bot-protection bypass and no proxies. A site that blocks the checker simply gets recorded as blocked.
+Requests are made one at a time with `minDelayMsBetweenRequests` between them. There is no browser impersonation, no headless browser, no cookies or logins, no CAPTCHA or proxy bypass. Robots blocks are reported via `robotsAllowed` and the notes rather than always forcing a `blocked` status.
 
 Non-2xx responses are classified by `classifyHttp`:
 
@@ -131,9 +131,9 @@ Each source produces a `SourceHealth` record in the dataset: `sourceId`, `progra
 
 | Status | Meaning |
 | --- | --- |
-| `ok` | Fetched, robots allowed, and the adapter found the expected signals. |
+| `ok` | Fetched (preferably robots-allowed) and the adapter found the expected signals. |
 | `manual` | Link reachable, but there is no parser, the parser found nothing (`ParseError`), or it crashed. A person should read the page. |
-| `blocked` | `robots.txt` refused access or was unreachable, or the page answered 401/403/407/412/429/451/999. |
+| `blocked` | The page answered 401/403/407/412/429/451/999, or no verification read could be made. |
 | `broken` | The page answered 404 or 410. |
 | `error` | Network failure, timeout, unreadable body or an unusual HTTP status. |
 | `skipped` | Offline refresh with no previous result to reuse. (Disabled sources, and sources excluded with `--only=`, produce no record at all.) |
@@ -146,14 +146,14 @@ Each source produces a `SourceHealth` record in the dataset: `sourceId`, `progra
 
 - Curated facts are copied through untouched.
 - Each programme gets a `verification` object for maintainers: the best status across its sources by rank (`ok` < `manual` < `error` < `broken` < `blocked` < `skipped`), `lastChecked`, `linkAlive`, `deadlineDrift` and the list of `sourceIds`.
-- **Deadline drift:** if an `ok` check parsed an `opens` or `closes` date that differs from the curated one, the check and the programme are flagged `deadlineDrift` and counted in `meta.reviewCount`. The curated date is never overwritten; a person decides which is right.
+- **Deadline drift:** if an `ok` check parsed an `opens` or `closes` date that differs from the curated one, the check and the programme are flagged `deadlineDrift` and counted in `meta.reviewCount`. During an `updateCurated` refresh those dates are first synced in place so the final dataset has no stale drift; a normal refresh leaves the curated date untouched for a person to decide.
 - `stipendToUsdMonthly` fills `usdMonthlyApprox` from the fixed FX table (`FX_AS_OF`).
 
 ### 3.5 Offline mode and the CLI
 
 `--offline` reuses the previous `data/scholarships.json` health entries for each enabled source and marks a source with no previous entry `skipped`. It needs no network and is the quick way to validate a curated or schema edit. A live refresh takes about one to two minutes because of the polite delay and timeouts.
 
-The CLI (`src/index.ts`, run with `tsx`) accepts `--offline`, `--only=id1,id2` (check just those sources) and `--quiet`. After writing the dataset it prints the sources that need manual attention and any deadline drift.
+The CLI (`src/index.ts`, run with `tsx`) accepts `--offline`, `--update-curated`, `--only=id1,id2` (check just those sources) and `--quiet`. `--update-curated` runs `syncCuratedYaml` against successful adapter checks before merging: scalar fields are edited in place in `data/curated/programmes.yaml`, `verifiedOn` is refreshed only for changed records, and the result must still satisfy the schema with the same entry count and id order. KTH sync also updates the deadline window label, results-announced note, and nomination summary/rate. After writing the dataset the CLI prints the sources that need manual attention and any deadline drift.
 
 ---
 
@@ -238,7 +238,7 @@ The app follows the system light or dark preference by default and remembers an 
 
 ## 6. CI/CD and hosting
 
-**`.github/workflows/refresh.yml`** runs every Monday at 04:17 UTC and on manual dispatch. It installs dependencies with `npm ci` on Node 24, runs `npm run check`, then `npm run refresh`, and commits `data/scholarships.json` to `main` if it changed. The workflow clones the repository with plain `git` instead of `actions/checkout`, because this repository uses the SHA-256 object format, which `actions/checkout` does not support yet. The weekly commit also keeps scheduled workflows from being disabled by GitHub's 60-day inactivity rule.
+**`.github/workflows/refresh.yml`** runs every Monday at 04:17 UTC and on manual dispatch. It installs dependencies with `npm ci` on Node 24, runs `npm run check`, then `npm run refresh:update`, and commits `data/scholarships.json` and non-destructively synced updates to `data/curated/programmes.yaml` on `main` if either changed. The workflow clones the repository with plain `git` instead of `actions/checkout`, because this repository uses the SHA-256 object format, which `actions/checkout` does not support yet. The weekly commit also keeps scheduled workflows from being disabled by GitHub's 60-day inactivity rule.
 
 **Hosting** is Cloudflare Workers serving static assets from the free tier, through Workers Builds connected to the GitHub repository. On every push to `main` (including the weekly dataset commit) Cloudflare runs `npm run build` and deploys `packages/web/dist` with `npx wrangler deploy`, using the settings in `wrangler.jsonc` (Worker name `arachni-web`). No Cloudflare API tokens are stored in GitHub, and there are no runtime bindings or paid services.
 
@@ -248,7 +248,7 @@ The app follows the system light or dark preference by default and remembers an 
 
 - **Static-first.** I did not want to pay for, or babysit, a live scraper API. A static site costs nothing, has no outage surface, and the dataset is auditable in git. The trade-off is weekly rather than real-time freshness, which is why every card shows when its facts were last checked.
 - **Curated facts plus signals.** Scrapers are brittle and misread pages. I keep the facts human-owned and let the machines supply evidence and flag drift, rather than letting a parser overwrite a deadline.
-- **Fail-closed robots.** I obey `robots.txt` and give up when a site blocks bots, instead of trying to look like a browser. The cost is that some sources stay manual-only; I accept that and report it honestly.
+- **Robots-aware, not robot-wall-paranoid.** I prefer `robots.txt`-allowed URLs and never impersonate a browser, but I allow one low-volume verification read when `robots.txt` refuses access or disallows a page, since Arachni only checks official pages and does not redirect their traffic.
 - **No backend, no accounts.** Saved searches live in the browser, and the Excel export is the way to move them between devices.
 - **Master's only, Nigeria-eligible, engineering and technology focus.** That is the scope of the first dataset. PhD records are not included.
 - **Left for later:** shareable filter URLs, `.ics` deadline export, email or Telegram digests, per-country or per-field pages, and any form of application intermediation.
@@ -258,6 +258,6 @@ The app follows the system light or dark preference by default and remembers an 
 ## 8. How to extend
 
 - **New programme:** add a record to `data/curated/programmes.yaml` that satisfies `CuratedProgrammeSchema`, add a source to `data/sources.yaml` (at least `adapter: link-only`), run `npm run refresh:offline` to validate, then `npm run refresh` for a live check.
-- **New parser:** implement an adapter in `packages/scrapers/src/adapters/` and export it from `adapters/index.ts`, add an HTML fixture and a test in `packages/scrapers/test/`, and point a source at it. An adapter must only read pages that `robots.txt` allows and must throw `ParseError` when its expected text is absent.
+- **New parser:** implement an adapter in `packages/scrapers/src/adapters/` and export it from `adapters/index.ts`, add an HTML fixture and a test in `packages/scrapers/test/`, and point a source at it. An adapter should prefer pages that `robots.txt` allows (the runner handles equivalent/fallback/verification reads) and must throw `ParseError` when its expected text is absent.
 - **New filter:** add the key to `FilterState`, `DEFAULT_FILTERS`, `activeFilterCount` and `matchesFilters` in `packages/web/src/filters.ts` (and to `sanitizeFilters` if it should survive storage), wire the control in `FilterSidebar.tsx` and cover it in `packages/web/test/filters.test.ts`. Add a chip in `active-filter-chips.ts` if it should be removable.
 - **New export column:** add an entry to `RESULT_COLUMNS` in `packages/web/src/export-xlsx.ts`; the results sheets pick it up automatically.

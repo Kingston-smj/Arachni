@@ -9,6 +9,7 @@
   },
   "scripts": {
     "refresh": "tsx src/index.ts",
+    "refresh:update": "tsx src/index.ts --update-curated",
     "refresh:offline": "tsx src/index.ts --offline",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
