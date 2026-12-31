@@ -32,6 +32,7 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { ResultCard } from './components/ResultCard';
 import { SavedSearchesPanel } from './components/SavedSearchesPanel';
 import { Glossary } from './components/Glossary';
+import { AranaPanel } from './components/AranaPanel';
 import { CloseIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from './components/Icons';
 
 interface Toast {
@@ -47,6 +48,7 @@ export default function App() {
   const [mobileFilters, setMobileFilters] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   const [showGlossary, setShowGlossary] = useState(false);
+  const [showArana, setShowArana] = useState(false);
   const [exportingCurrent, setExportingCurrent] = useState(false);
   const [exportingSaved, setExportingSaved] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -222,6 +224,9 @@ export default function App() {
               </button>
             </div>
             <nav className="top-nav" aria-label="Tools">
+              <button type="button" className="nav-arana" onClick={() => setShowArana(true)}>
+                Ask Araña
+              </button>
               <button type="button" onClick={() => setShowSaved(true)}>
                 Saved searches{saved.length > 0 && <span className="nav-count">{saved.length}</span>}
               </button>
@@ -430,6 +435,7 @@ export default function App() {
         />
       )}
       {showGlossary && <Glossary onClose={() => setShowGlossary(false)} />}
+      {showArana && <AranaPanel onClose={() => setShowArana(false)} />}
 
       <div className={`toast${toast ? ' show' : ''}${toast?.tone === 'warn' ? ' toast-warn' : ''}`} role="status" aria-live="polite">
         {toast?.message}

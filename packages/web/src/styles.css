@@ -2324,3 +2324,363 @@ input:focus {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* --------------------------------- Araña ---------------------------------- */
+
+.top-nav button.nav-arana {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.arana-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.arana-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.arana-status-warn {
+  color: var(--critical);
+}
+
+.arana-modes {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.arana-modes button {
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.arana-modes button:hover {
+  color: var(--text);
+}
+
+.arana-modes button.is-active {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--accent);
+}
+
+.arana-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.arana-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.arana-form input,
+.arana-form textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--bg);
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+.arana-form input:focus,
+.arana-form textarea:focus {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.arana-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arana-example {
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+
+.arana-example:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft);
+}
+
+.arana-submit-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 2px;
+}
+
+.arana-turns {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.arana-empty-state {
+  padding: 18px 15px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.arana-empty-state p {
+  margin: 0;
+}
+
+.arana-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.arana-user-msg {
+  align-self: flex-end;
+  max-width: 88%;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-border);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.arana-user-mode {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  padding-top: 2px;
+}
+
+.arana-assistant-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arana-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arana-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.arana-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.arana-card-head h4 {
+  margin: 5px 0 1px;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.arana-card-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.arana-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--critical-soft);
+  border: 1px solid var(--critical-border);
+  color: var(--critical);
+}
+
+.arana-badge.arana-verdict--read {
+  background: var(--positive-soft);
+  border-color: var(--positive-border);
+  color: var(--positive);
+}
+
+.arana-badge.arana-verdict--partial {
+  background: var(--caution-soft);
+  border-color: var(--caution-border);
+  color: var(--caution);
+}
+
+.arana-facts {
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.arana-facts > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.arana-facts dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.arana-facts dd {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.arana-confidence {
+  color: var(--text-muted);
+}
+
+.arana-official a {
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.arana-evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.arana-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arana-source {
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.arana-quote {
+  margin: 1px 0;
+  padding: 4px 8px;
+  border-left: 2px solid var(--accent-soft-border);
+  background: var(--bg);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.arana-disclaimer {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--critical);
+}
+
+.arana-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.arana-meta-line {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.arana-error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--critical-border);
+  border-radius: var(--radius-xs);
+  background: var(--critical-soft);
+  color: var(--critical);
+  font-size: 12.5px;
+}
+
+.arana-pending {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.arana-saved h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+}
+
+.arana-foot-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .arana-facts > div {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+
+  .arana-user-msg {
+    max-width: 100%;
+  }
+}

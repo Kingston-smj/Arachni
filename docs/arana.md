@@ -158,6 +158,22 @@ type AranaResult =
 - Update README/ARCHITECTURE claims ("no server, nothing billed per request") when
   the Worker is actually added.
 
+## Demo (local, on `Arana` branch)
+
+- UI: "Ask Araña" in the masthead opens a modal with Find and Verify modes, unverified
+  cards, evidence quotes, local chat history (`localStorage`) and local saved finds.
+- API: Vite dev/preview middleware serves `GET /api/arana/status` and `POST /api/arana`
+  (Node). Client never sees keys.
+- Providers: Find uses xAI Live Search (`search_parameters`) or Gemini Google Search
+  grounding; Verify uses the fetched/pasted source text with Marin, Gemini or xAI
+  (preferred order: Marin → Gemini → xAI). Keys live in `packages/web/.env.local`
+  (gitignored; template in `packages/web/.env.example`).
+- Verification pipeline in the demo: direct fetch → HTML text extraction, PDF text via
+  `unpdf`, optional `r.jina.ai` reader fallback for JS/blocked pages, user-pasted text
+  fallback. Cloudflare Browser Rendering is still a production follow-up.
+- Not deployable yet: the static build has no Worker route; only `npm run dev` /
+  `npm run preview` expose `/api/arana`.
+
 ## Still to decide
 
 - Opportunity retention model (local-only vs suggest-to-review vs shared pool) and
