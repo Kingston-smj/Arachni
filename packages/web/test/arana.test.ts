@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleAranaRequest, htmlToText, parseModelJson } from '../server/arana';
+import { describeAranaConfig, handleAranaRequest, htmlToText, parseModelJson } from '../server/arana';
 import { ARANA_DISCLAIMER } from '../src/arana-types';
 
 const NOW = new Date('2026-12-31T10:00:00.000Z');
@@ -16,6 +16,19 @@ describe('Araña helpers', () => {
     expect(text).toContain('Fee');
     expect(text).toContain('Free & open');
     expect(text).not.toContain('ignore()');
+  });
+});
+
+describe('Araña provider defaults', () => {
+  it('defaults Find to Gemini when both Gemini and xAI keys exist', () => {
+    const config = describeAranaConfig({ GEMINI_API_KEY: 'g', XAI_API_KEY: 'x', MARIN_API_KEY: 'm' });
+    expect(config.find).toMatchObject({ provider: 'gemini', liveSearch: true });
+    expect(config.verify).toMatchObject({ provider: 'marin' });
+  });
+
+  it('falls back to xAI for Find when Gemini is missing', () => {
+    const config = describeAranaConfig({ XAI_API_KEY: 'x' });
+    expect(config.find).toMatchObject({ provider: 'xai', liveSearch: true });
   });
 });
 

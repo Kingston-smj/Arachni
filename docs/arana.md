@@ -164,9 +164,10 @@ type AranaResult =
   cards, evidence quotes, local chat history (`localStorage`) and local saved finds.
 - API: Vite dev/preview middleware serves `GET /api/arana/status` and `POST /api/arana`
   (Node). Client never sees keys.
-- Providers: Find uses xAI Live Search (`search_parameters`) or Gemini Google Search
-  grounding; Verify uses the fetched/pasted source text with Marin, Gemini or xAI
-  (preferred order: Marin → Gemini → xAI). Keys live in `packages/web/.env.local`
+- Providers: Find uses Gemini Google Search grounding by default, then xAI Live Search
+  (`search_parameters`), then Marin (no live search); Verify uses the fetched/pasted
+  source text with Marin, Gemini or xAI (preferred order: Marin → Gemini → xAI).
+  Keys live in `packages/web/.env.local`
   (gitignored; template in `packages/web/.env.example`).
 - Verification pipeline in the demo: direct fetch → HTML text extraction, PDF text via
   `unpdf`, optional `r.jina.ai` reader fallback for JS/blocked pages, user-pasted text

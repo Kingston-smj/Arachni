@@ -127,7 +127,7 @@ function explicitProvider(raw: string | undefined): Provider | undefined {
 function pickProvider(mode: 'find' | 'verify', env: AranaEnv): Provider | undefined {
   const explicit = explicitProvider(mode === 'find' ? env.ARANA_FIND_PROVIDER : env.ARANA_VERIFY_PROVIDER);
   if (explicit) return explicit;
-  const order: Provider[] = mode === 'find' ? ['xai', 'gemini', 'marin'] : ['marin', 'gemini', 'xai'];
+  const order: Provider[] = mode === 'find' ? ['gemini', 'xai', 'marin'] : ['marin', 'gemini', 'xai'];
   return order.find((p) => providerHasKey(p, env));
 }
 
