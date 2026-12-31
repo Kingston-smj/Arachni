@@ -37,7 +37,7 @@ type Provider = 'xai' | 'gemini' | 'marin';
 type FetchLike = typeof fetch;
 
 const DEFAULT_XAI_MODEL = 'grok-4.20-non-reasoning';
-const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite';
+const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
 const DEFAULT_MARIN_MODEL = 'deepseek-v4.1-flash-1214';
 const DEFAULT_MARIN_BASE_URL = 'https://fabric.marin.io';
 const MAX_SOURCE_CHARS = 28_000;
@@ -127,7 +127,7 @@ function explicitProvider(raw: string | undefined): Provider | undefined {
 function pickProvider(mode: 'find' | 'verify', env: AranaEnv): Provider | undefined {
   const explicit = explicitProvider(mode === 'find' ? env.ARANA_FIND_PROVIDER : env.ARANA_VERIFY_PROVIDER);
   if (explicit) return explicit;
-  const order: Provider[] = mode === 'find' ? ['gemini', 'xai', 'marin'] : ['marin', 'gemini', 'xai'];
+  const order: Provider[] = mode === 'find' ? ['marin', 'gemini', 'xai'] : ['marin', 'gemini', 'xai'];
   return order.find((p) => providerHasKey(p, env));
 }
 
@@ -195,30 +195,35 @@ async function callGemini(
   fetchImpl: FetchLike,
 ): Promise<string> {
   const model = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
-  const response = await fetchImpl(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-goog-api-key': env.GEMINI_API_KEY ?? '',
-      },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2 },
-        ...(useSearch ? { tools: [{ google_search: {} }] } : {}),
-      }),
-      signal: AbortSignal.timeout(90_000),
+  const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-goog-api-key': env.GEMINI_API_KEY ?? '',
     },
-  );
+    body: JSON.stringify({
+      model,
+      input: prompt,
+      store: false,
+      ...(useSearch ? { tools: [{ type: 'google_search' }] } : {}),
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
   const body = await response.text();
   if (!response.ok) {
     throw new Error(`Gemini returned ${response.status}: ${body.slice(0, 240)}`);
   }
   const data = JSON.parse(body) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    output_text?: string;
+    steps?: { type?: string; content?: { type?: string; text?: string }[] }[];
   };
-  const content = (data.candidates?.[0]?.content?.parts ?? [])
+  if (typeof data.output_text === 'string' && data.output_text.trim()) {
+    return data.output_text;
+  }
+  const content = (data.steps ?? [])
+    .filter((step) => step.type === 'model_output')
+    .flatMap((step) => step.content ?? [])
+    .filter((part) => part.type === 'text' || typeof part.text === 'string')
     .map((part) => part.text ?? '')
     .join('');
   if (!content.trim()) throw new Error('Gemini returned an empty reply.');

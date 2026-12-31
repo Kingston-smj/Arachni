@@ -20,15 +20,51 @@ describe('Araña helpers', () => {
 });
 
 describe('Araña provider defaults', () => {
-  it('defaults Find to Gemini when both Gemini and xAI keys exist', () => {
+  it('defaults Find and Verify to Marin when all keys exist', () => {
     const config = describeAranaConfig({ GEMINI_API_KEY: 'g', XAI_API_KEY: 'x', MARIN_API_KEY: 'm' });
-    expect(config.find).toMatchObject({ provider: 'gemini', liveSearch: true });
+    expect(config.find).toMatchObject({ provider: 'marin', liveSearch: false });
     expect(config.verify).toMatchObject({ provider: 'marin' });
   });
 
-  it('falls back to xAI for Find when Gemini is missing', () => {
-    const config = describeAranaConfig({ XAI_API_KEY: 'x' });
-    expect(config.find).toMatchObject({ provider: 'xai', liveSearch: true });
+  it('falls back to Gemini then xAI for Find when Marin is missing', () => {
+    expect(describeAranaConfig({ GEMINI_API_KEY: 'g', XAI_API_KEY: 'x' }).find).toMatchObject({
+      provider: 'gemini',
+      liveSearch: true,
+    });
+    expect(describeAranaConfig({ XAI_API_KEY: 'x' }).find).toMatchObject({ provider: 'xai', liveSearch: true });
+  });
+});
+
+describe('Araña Gemini Interactions API', () => {
+  it('parses model_output steps and uses interactive search tools', async () => {
+    let capturedBody: Record<string, unknown> | undefined;
+    const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      expect(String(input)).toContain('/v1beta/interactions');
+      capturedBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return new Response(
+        JSON.stringify({
+          steps: [
+            { type: 'thought', signature: 'x' },
+            { type: 'model_output', content: [{ type: 'text', text: '{"items":[],"notes":[]}' }] },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+
+    const res = await handleAranaRequest(
+      { mode: 'find', query: 'Norway' },
+      { GEMINI_API_KEY: 'g', ARANA_FIND_PROVIDER: 'gemini' },
+      fakeFetch,
+      NOW,
+    );
+    expect(capturedBody).toMatchObject({
+      model: 'gemini-4-hydrogen',
+      store: false,
+      tools: [{ type: 'google_search' }],
+    });
+    if (res.mode !== 'find') throw new Error('wrong mode');
+    expect(res.engine).toMatchObject({ provider: 'gemini', model: 'gemini-4-hydrogen', liveSearch: true });
   });
 });
 
